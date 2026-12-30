@@ -34,6 +34,8 @@ Choose **Paste two versions** and paste one excerpt per side. Select **Compare t
 
 ## Compare just two files
 
+**Two plugin settings files named data.json?** [Try the local settings exercise](settings-example/README.md). Choose the phone copy first, then the Drive copy. See which setting a whole-file replacement would lose. Never post real configuration files.
+
 Select **Compare two files**. Choose two Markdown, TXT or JSON files together or one at a time, up to 2 MiB each. For a quick test, pick both files in the sample Projects folder. Line 2 changes from “Date pending” to “Date approved”. Use **Next** and **Previous** to move between changed sections. A large comparison falls back to the first difference with a visible notice. A file with a generic name such as `Plan (2).md` can be compared this way even when the folder scan cannot pair it automatically.
 
 Use **Clear selection** after reviewing the files. If a browser does not expose folders, use the two-file option. No files are uploaded or modified.

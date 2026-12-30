@@ -1,0 +1,6 @@
+{
+  "theme": "dark",
+  "dateFormat": "YYYY-MM-DD",
+  "showWeekends": true,
+  "wrapText": false
+}
