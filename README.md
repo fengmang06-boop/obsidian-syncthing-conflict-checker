@@ -9,7 +9,7 @@ This free, read-only checker lists named conflict copies alongside their expecte
 ## Try it without using any personal files
 
 1. Extract the ZIP to a new folder. Open `check.html` in desktop Chrome. You can disconnect from the internet first.
-2. Select **Run example**. It should show three pairs, with one identical, one different and one missing original.
+2. Select **Try with sample notes**. It should show three pairs, with one identical, one different and one missing original.
 3. Select **Check a folder** and choose the included `sample-vault` folder. Chrome may describe this as uploading. The downloaded file has no network requests or analytics.
 4. Look for the extra settings conflict. If the file picker includes the hidden folder, the expected result is one identical pair, two different pairs and one missing original.
 
@@ -24,7 +24,13 @@ Use **Needs review** to hide exact matches. **Settings only** isolates named set
 
 ## 中文使用说明
 
-先暂停同步，备份各设备上的笔记库，再用桌面 Chrome 打开 `check.html`。点击 **Run example** 查看模拟数据。点击 **Check a folder** 并选择副本的根目录。网页只在本地读取文件。可用 **Needs review** 隐藏字节相同的副本，用 **Settings only** 只看配置冲突，或输入路径筛选。如果浏览器没有读到隐藏的 .obsidian 目录，报告会提醒你。不要仅凭检查结果删除笔记。
+先暂停同步，备份各设备上的笔记库，再用桌面 Chrome 打开 `check.html`。点击 **Try with sample notes** 查看模拟数据。点击 **Check a folder** 并选择副本的根目录。网页只在本地读取文件。可用 **Needs review** 隐藏字节相同的副本，用 **Settings only** 只看配置冲突，或输入路径筛选。如果浏览器没有读到隐藏的 .obsidian 目录，报告会提醒你。不要仅凭检查结果删除笔记。
+
+## Compare just two files
+
+Select **Compare two files**. Choose two Markdown, TXT or JSON files together or one at a time, up to 2 MiB each. For a quick test, pick both files in the sample Projects folder. Line 2 changes from “Date pending” to “Date approved”. The preview shows the first difference only. Extra differences may follow. A file with a generic name such as `Plan (2).md` can be compared this way even when the folder scan cannot pair it automatically.
+
+Use **Clear selection** after reviewing the files. If a browser does not expose folders, use the two-file option. No files are uploaded or modified.
 
 ## When checking a real vault
 

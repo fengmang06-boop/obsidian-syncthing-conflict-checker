@@ -11,18 +11,21 @@ section{padding:60px 0;border-top:1px solid #d6e2db}h2{font-size:clamp(2.05rem,3
 
 main{grid-template-columns:1fr 1fr}main>*{min-width:0}h1{font-size:clamp(2.45rem,4.7vw,4.4rem)}.report{background:white;border-radius:15px;padding:22px;overflow-wrap:anywhere}.report h2{font-size:1.55rem;line-height:1.22;margin-bottom:8px}.report ul{padding:0;list-style:none;max-height:303px;overflow:auto;margin:16px 0 0}.report li{border-top:1px solid #d9e7de;padding:12px 0;font-size:.93rem}.report code{display:block;color:#445850;font-size:.83rem;margin-top:3px}.report b{color:#915023}.report .same b{color:#247057}.caption{margin-top:16px}#count{font-variant-numeric:tabular-nums}.steps p{overflow-wrap:anywhere}.actions button{font-size:1rem}.actions .light{background:white;color:#123b33}button:disabled{opacity:.55}.split p+p{margin-top:14px}@media(max-width:990px){main{grid-template-columns:1fr}.actions button{flex-grow:1}}
 #filters{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}#filters[hidden]{display:none}#filters select,#filters input{min-width:0;max-width:100%;flex:1 1 135px;padding:9px;border:1px solid #aac5b6;border-radius:7px;color:#133d32;background:#fff;font-size:16px}#matches{width:100%}#guide-zh{padding:20px 0 25px}#guide-zh summary{font-size:1rem;color:#21533b}#guide-zh p{max-width:72ch}#coverage{margin-top:8px;font-size:.88rem}
-</style></head><body><div class="frame"><nav><strong class="logo">Vault Rewind</strong><span>Free offline checker · v1.1</span></nav>
-<main><div><div class="eyebrow">Free tool · Obsidian + Syncthing</div><h1>Which conflict copies <i>need a closer look?</i></h1><p>Compare each named conflict file with its original in the same folder. Find exact matches, different versions and missing originals.</p>
-<div class="actions"><input hidden type="file" webkitdirectory multiple id="vault"><button id="pick">Check a folder</button><button class="light" id="example">Run example</button></div>
-<div class="hint">Desktop Chrome · Pause sync and use a copy. Chrome may say “Upload”. Files stay on this device. No analytics. You can disconnect from the internet before opening this file.</div></div>
-<div class="canvas"><div class="report" aria-live="polite"><h2 id="count">Sample report</h2><p class="hint" id="summary">3 conflict copies · 1 exact match</p><div id="filters" hidden><select id="view" aria-label="Filter results"><option value="all">All copies</option><option value="review">Needs review</option><option value="different">Different</option><option value="missing">Original missing</option><option value="settings">Settings only</option><option value="skipped">Skipped</option><option value="identical">Identical</option></select><input type="search" id="query" autocomplete="off" placeholder="Filter by path" aria-label="Filter by path"><small id="matches"></small></div><ul id="pairs"><li><b>Different</b><code>Projects/Launch.md</code></li><li><b>Original missing</b><code>Notes/Travel.md</code></li><li class="same"><b>Identical</b><code>Journal/Friday.md</code></li></ul><p id="coverage"></p></div><div class="caption">Read only · Nothing is deleted or changed</div></div></main>
-<details id="guide-zh" lang="zh-CN"><summary>中文指南 · 如何检查冲突副本</summary><p>先暂停同步，分别备份各设备的笔记库。点 Run example 查看模拟结果，或用桌面 Chrome 点 Check a folder，选择笔记库副本的根目录。文件只在本机读取。</p><p>Identical 表示字节相同。Different 表示有差异，也可能仅仅是换行格式不同。Original missing 表示在预期位置未找到原件。Skipped 表示未能比对。用 Needs review 隐藏相同的副本，或选 Settings only 检查配置冲突。没有显示配置文件时，请确认浏览器是否包含了隐藏的 .obsidian 目录。请先核对内容，保留原件和备份。</p></details>
+[hidden]{display:none!important}main{padding:48px 0;gap:30px 5%}#change{margin:14px 0}#change>div{padding:10px 14px;border-radius:8px;background:#fff1e4;margin:5px 0}#change>div+div{background:#e3f6e9}#change>div+div b{color:#226146}#change code{white-space:pre-wrap;font-size:1rem}#change b{font-size:.8rem}#pairs:empty,#coverage:empty,#feedback:empty{display:none}#limits,#feedback{margin-top:8px}#feedback{color:#85441a;overflow-wrap:anywhere;font-size:1rem}#privacy{font-size:.9rem;padding:10px 0;border:0}#privacy p{font-size:.9rem}#reset,.report button{font-size:.96rem;margin-top:10px;padding:10px 14px}#results{scroll-margin-top:15px}#results:focus-visible{outline:3px solid #7794ee;outline-offset:4px}.actions{gap:9px}.actions button{padding:13px 16px}#pick{border:0;text-decoration:underline;text-underline-offset:4px;background:none}#guide-zh{padding-top:0}.report li{overflow-wrap:anywhere}#headline{font-size:clamp(2.35rem,4.25vw,4rem)}
+@media(max-width:680px){main{padding:24px 0;gap:16px}.actions{margin:18px 0 10px}.actions button{width:100%;padding:11px}#headline{margin:14px 0}nav .mini{font-size:.84rem}.report{padding:15px}main p.hint{font-size:.9rem}.canvas{padding:14px 10px}.logo{gap:5px}.eyebrow{font-size:.73rem}}
+</style></head><body><div class="frame"><nav><strong class="logo">Vault Rewind</strong><span>Free offline checker · v1.2</span></nav>
+<main><div><div class="eyebrow">Free · Obsidian + Syncthing</div><h1 id="headline">What changed <i>between notes?</i></h1><p id="intro">See the first changed line in two Markdown files, or scan a folder for sync conflict copies.</p>
+<div class="actions"><input hidden type="file" webkitdirectory multiple id="vault"><input hidden type="file" accept=".md,.markdown,.txt,.json" multiple id="notes"><button id="example">Try with sample notes</button><button class="light" id="choose">Compare two files</button><button class="light" id="pick">Check a folder</button></div>
+<p class="hint" id="safety">No sign-up. Your files stay on this device. Nothing is changed.</p><p class="hint" id="limits">Choose Markdown, TXT or JSON. Select two files together or one at a time. For folder checks, use desktop Chrome and a backup. The browser may say “Upload”.</p><p role="status" id="feedback"></p><button id="reset" hidden>Clear selection</button>
+<details id="privacy"><summary>Privacy &amp; limits · 隐私说明</summary><p class="hint">No analytics. You can disconnect from the internet before opening this file. Select only files you want to compare. Up to 2 MiB each. Clear the report when finished.</p><p class="hint" lang="zh-CN">文件只在本地读取，不会上传或改写。用完可清除结果。</p></details></div>
+<div class="canvas" id="results" tabindex="-1"><div class="report" aria-live="polite"><h2 id="count">Sample · Launch.md</h2><p class="hint" id="summary">Two devices, one changed line</p><div id="change"><div><b>Laptop · line 2</b><code>Launch date · 12 Jan</code></div><div><b>Tablet · line 2</b><code>Launch date · 16 Jan</code></div></div><div id="filters" hidden><select id="view" aria-label="Filter results"><option value="all">All copies</option><option value="review">Needs review</option><option value="different">Different</option><option value="missing">Original missing</option><option value="settings">Settings only</option><option value="skipped">Skipped</option><option value="identical">Identical</option></select><input type="search" id="query" autocomplete="off" placeholder="Filter by path" aria-label="Filter by path"><small id="matches"></small></div><ul id="pairs"></ul><p id="coverage"></p><button id="again" class="light" hidden>Compare my files</button></div><div class="caption" id="caption">Try the sample to check three conflict copies</div></div></main>
+<details id="guide-zh" lang="zh-CN"><summary>中文指南 · 如何检查冲突副本</summary><p>先暂停同步，分别备份各设备的笔记库。点 Try with sample notes 查看模拟结果，或点 Compare two files 自选两份笔记（可分两次选择，单个最大 2 MiB）查看首处不同，或用桌面 Chrome 点 Check a folder，选择笔记库副本的根目录。文件只在本机读取。</p><p>Identical 表示字节相同。Different 表示有差异，也可能仅仅是换行格式不同。Original missing 表示在预期位置未找到原件。Skipped 表示未能比对。用 Needs review 隐藏相同的副本，或选 Settings only 检查配置冲突。没有显示配置文件时，请确认浏览器是否包含了隐藏的 .obsidian 目录。请先核对内容，保留原件和备份。</p></details>
 
 <section><h2>What to do with .sync-conflict files</h2><div class="steps">
 <div><h3>1. Keep both copies</h3><p>Pause sync before reconnecting a second device. Back up each folder separately. A file like Plan.sync-conflict-20261222-113545-ABC1234.md is checked against Plan.md at the same path.</p></div>
 <div><h3>2. Review differences first</h3><p>Identical means the bytes match, including line endings. If all pairs match, you may only need this free check. A difference alone cannot tell you which note is newer. Open both versions before choosing.</p></div>
 <div><h3>3. Look for a missing original</h3><p>Check other devices, renamed files and older backups. A missing original here only means the expected path was absent in this selection. Keep the conflict copy until you verify its contents.</p></div></div></section>
-<section class="split"><div><h2>What gets checked?</h2><p>Markdown outside hidden folders and top-level .obsidian JSON. Recognizes Syncthing, Obsidian and some other named copies. Generic numbered duplicates are skipped.</p></div><div><p>Up to 12,000 supported files. Only matching pairs are read, up to 2 MiB per file and 32 MiB total. No attachments or plugin subfolders. No matches does not prove the vault is safe.</p><p></p></div></section>
+<section class="split"><div><h2>What does a folder scan check?</h2><p>Markdown outside hidden folders and top-level .obsidian JSON. Recognizes Syncthing, Obsidian and some other named copies. Generic numbered duplicates are skipped.</p></div><div><p>Up to 12,000 supported files. Only matching pairs are read, up to 2 MiB per file and 32 MiB total. No attachments or plugin subfolders. No matches does not prove the vault is safe.</p><p></p></div></section>
 <footer>Vault Rewind · Independent of Obsidian and Syncthing</footer></div>
 <script>(()=>{
  function supported(p){
@@ -34,7 +37,103 @@ function original(p){
   return q!==p && supported(q)?q:null
 }
  const $=id=>document.getElementById(id)
+ const zh=/^zh/i.test(navigator.language)||/^(ruanyf|ljinkai|linktre)$/.test(new URLSearchParams(location.search).get('utm_source')||'')
+ if(!('webkitdirectory' in $('vault'))&&typeof window.matchMedia==='function')$('pick').hidden=true
+ const tr=(en,cn)=>zh?cn:en
+ const notice=t=>{$('feedback').textContent=t}
+ const signal=k=>document.dispatchEvent(new Event('vr-'+k))
+ if(zh){
+  for(const [id,label] of Object.entries({headline:'两份笔记，哪里改了？',intro:'任选两份笔记查看第一处不同，或扫描整个文件夹，找出同步冲突副本。',example:'用示例试一下',choose:'对比两份文件',pick:'检查文件夹',safety:'无需注册，文件只在本机读取，不会上传或改写。',limits:'支持一次选两份或分两次选择。检查文件夹请用桌面 Chrome 选择备份，浏览器可能显示“上传”。',again:'对比我自己的文件',reset:'清除结果',caption:'示例包含三份冲突副本',count:'示例 · Launch.md',summary:'两台设备，日期不同'}))$(id).textContent=label
+ }
+ const controls=['pick','choose','again','example','reset']
+ function busy(state){for(const key of controls)$(key).disabled=state}
+ let first=null
+ const restore={count:$('count').textContent,summary:$('summary').textContent,caption:$('caption').textContent}
+ const demoChange=$('change').cloneNode(true)
+ function clear(){
+  first=null
+  $('choose').textContent=tr('Compare two files','对比两份文件')
+  $('change').replaceChildren()
+  $('pairs').replaceChildren()
+  $('coverage').textContent=$('matches').textContent=$('summary').textContent=$('caption').textContent=''
+  $('filters').hidden=$('again').hidden=true
+  $('reset').hidden=false
+  $('vault').value=$('notes').value=$('query').value=''
+  $('view').onchange=$('query').oninput=null
+  $('count').textContent=tr('Checking locally…','在本机检查中…')
+  notice('')
+ }
+ $('reset').onclick=()=>{
+  clear()
+  $('reset').hidden=true
+  for(const k in restore)$(k).textContent=restore[k]
+  $('change').replaceWith(demoChange.cloneNode(true))
+  $('example').focus()
+ }
+ function reveal(){
+  $('again').hidden=false
+  $('results').focus({preventScroll:true})
+  if(window.matchMedia?.('(max-width:990px)').matches)$('results').scrollIntoView?.({block:'start'})
+ }
+ function fail(message){
+  clear()
+  $('count').textContent=tr('Try again','请重新选择')
+  notice(message)
+  $('summary').textContent=message
+  signal('failed')
+ }
+ function preview(a,b,labels){
+  const decode=data=>new TextDecoder('utf-8',{fatal:true}).decode(data)
+  let x,y
+  try{x=decode(a);y=decode(b)}catch{
+   $('coverage').textContent=tr('Text preview needs UTF-8. Keep both files.','文本预览需要 UTF-8 编码，请保留两份文件。')
+   return
+  }
+  if(x.includes('\0')||y.includes('\0')){$('coverage').textContent=tr('Binary content. No preview.','不预览二进制内容。');return}
+  const norm=v=>v.replace(/\r\n?/g,'\n')
+  x=norm(x);y=norm(y)
+  if(x===y){$('coverage').textContent=tr('Only line endings or a UTF-8 byte order mark differ.','仅换行符或 UTF-8 字节顺序标记不同。');return}
+  let i=0,line=1
+  while(i<x.length&&x[i]===y[i]){if(x[i]==='\n')line++;i++}
+  for(const [index,str] of [x,y].entries()){
+   const start=str.lastIndexOf('\n',i-1)+1,end=str.indexOf('\n',i)
+   const left=Math.max(start,i-90),right=Math.min(end<0?str.length:end,i+150)
+   const snippet=(left>start?'…':'')+str.slice(left,right)+(right<(end<0?str.length:end)?'…':'')
+   const row=document.createElement('div'),title=document.createElement('b'),code=document.createElement('code')
+   title.textContent=labels[index]+' · '+tr('line '+line,'第 '+line+' 行')
+   code.textContent=snippet||(i===str.length?tr('(end of file)','（文件结束）'):tr('(blank line)','（空行）'))
+   row.append(title,code);$('change').append(row)
+  }
+ }
+ async function compare(files){
+  if(!files.length)return
+  const inputs=files.length===1&&first?[first,files[0]]:files
+  clear()
+  if(inputs.length>2)return fail(tr('Select exactly two files, or one at a time.','请选择两份文件，可分两次选择。'))
+  if(inputs.some(f=>!/\.(md|markdown|txt|json)$/i.test(f.name)||f.size>2097152))return fail(tr('Choose Markdown, TXT or JSON files up to 2 MiB each.','请选择每份不超过 2 MiB 的 Markdown、TXT 或 JSON 文件。'))
+  if(inputs.length===1){
+   first=inputs[0]
+   $('count').textContent=tr('One file selected','已选一份')
+   $('summary').textContent=first.name
+   notice(tr('Choose the second file to compare with ','再选一份文件进行对比 · ')+first.name)
+   $('choose').textContent=tr('Choose second file','选择第二份文件')
+   $('choose').focus()
+   return
+  }
+  busy(true)
+  try{
+   const [a,b]=await Promise.all(inputs.map(async f=>new Uint8Array(await f.arrayBuffer())))
+   const same=a.length===b.length&&a.every((v,i)=>v===b[i])
+   $('count').textContent=same?tr('Identical files','文件完全一致'):tr('Different files','文件有差异')
+   $('summary').textContent=same?inputs.map(f=>f.name).join(' = '):tr('First difference · check both versions','首处不同 · 请核对两份文件')
+   if(!same)preview(a,b,inputs.map((f,i)=>(i?'B · ':'A · ')+f.name))
+   $('caption').textContent=same?tr('Byte-for-byte match. Keep your backups.','逐字节相同。请保留备份。'):tr('More lines may differ. Neither file was changed.','后面还可能有差异。未修改文件。')
+   signal('pair');reveal()
+  }catch{fail(tr('Could not read both files. Try local copies.','无法读取文件，请使用本地副本。'))}
+  finally{busy(false)}
+ }
  async function inspect(files,example=false){
+   clear()
    const box=$('pairs')
    box.replaceChildren()
    $('filters').hidden=true
@@ -44,7 +143,7 @@ function original(p){
    $('view').onchange=$('query').oninput=null
    $('count').textContent='Checking locally…'
    $('summary').textContent=''
-   $('example').disabled=$('pick').disabled=true
+   busy(true)
    try{
     const map=new Map(),read=new Map(),rows=[]
     let total=0
@@ -111,20 +210,30 @@ function original(p){
     $('filters').hidden=!rows.length
     $('view').onchange=$('query').oninput=renderRows
     renderRows()
-
+    $('caption').textContent=example?tr('Sample data · no personal files used','模拟数据 · 未使用个人文件'):tr('Read only · keep both copies until reviewed','只读 · 核对前保留两份文件')
+    if(example){
+     const row=rows.find(r=>r.status==='Different')
+     if(row)preview(read.get(map.get(row.dest)),read.get(map.get(row.path)),[tr('Original','原件'),tr('Conflict copy','冲突副本')])
+    }else{
+     if(!rows.length)$('summary').textContent+=tr(' You can also compare two files by hand.',' 也可以自行选择两份文件进行对比。')
+     signal('scan')
+    }
+    reveal()
    }catch{
-     $('count').textContent='Could not check this folder'
-     $('summary').textContent='Try a smaller subfolder with unique paths.'
-   }finally{$('example').disabled=$('pick').disabled=false;$('vault').value=''}
+     fail(tr('Try a smaller subfolder with unique paths.','请尝试选择更小的子目录，确保路径不重复。'))
+   }finally{busy(false);$('vault').value=''}
  }
- $('pick').onclick=()=>$('vault').click()
- $('vault').onchange=e=>{if(e.target.files.length)inspect(Array.from(e.target.files))}
+ $('pick').onclick=()=>{signal('folder');$('vault').click()}
+ $('choose').onclick=$('again').onclick=()=>{signal('files');$('notes').click()}
+ $('notes').onchange=e=>{if(e.target.files.length){signal('chosen');compare(Array.from(e.target.files))}}
+ for(const key of ['notes','vault'])$(key).addEventListener('cancel',()=>{signal('cancel');notice(first?tr('Still waiting for the second file.','还需选择第二份文件。'):tr('Selection cancelled. Try the sample without choosing files.','已取消，可直接体验示例。'))})
+ $('vault').onchange=e=>{if(e.target.files.length){signal('chosen');inspect(Array.from(e.target.files))}}
  $('example').onclick=()=>{
    const files=[]
-   for(const [p,v] of [['Projects/Launch','12 Jan'],['Notes/Travel',null],['Journal/Friday','Lunch']]){
+   for(const [p,v] of [['Projects/Launch','# Launch\nLaunch date · 12 Jan'],['Notes/Travel',null],['Journal/Friday','Lunch']]){
      const file=(name,s)=>({name,size:s.length,arrayBuffer:async()=>new TextEncoder().encode(s).buffer})
      if(v)files.push(file(p+'.md',v))
-     files.push(file(p+'.sync-conflict-20261222-113545-ABC1234.md',p.includes('Launch')?'16 Jan':'Lunch'))
+     files.push(file(p+'.sync-conflict-20261222-113545-ABC1234.md',p.includes('Launch')?'# Launch\nLaunch date · 16 Jan':'Lunch'))
    }
    inspect(files,true)
  }
