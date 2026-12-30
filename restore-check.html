@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Vault Rewind · Check a review ZIP</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ed;color:#173d36;font:16px/1.55 system-ui,sans-serif}main{max-width:930px;margin:auto;padding:28px clamp(16px,4vw,42px) 52px}header,nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center}header{justify-content:space-between}h1{font:normal clamp(32px,5vw,48px)/1.1 Georgia,serif;margin:30px 0 10px}h2{font-size:20px;margin:0 0 8px}p{margin:8px 0 18px;max-width:75ch}button{padding:10px 16px;border:1px solid #b5c9be;border-radius:10px;background:white;color:#19473d;font:600 16px/1.45 system-ui;cursor:pointer;min-height:46px}button:hover{border-color:#19473d}#open{background:#15503e;color:white}button:focus-visible{outline:3px solid #ae621c;outline-offset:3px}article,section{background:white;border-radius:12px;padding:16px 20px;margin:12px 0;overflow-wrap:anywhere;border-left:4px solid #649480}.warn{background:#fff1dc;color:#743713;border-color:#be6823}small{font-size:14px}code{display:block;font-size:15px;overflow-wrap:anywhere;margin:6px 0}#status{margin-top:24px;font-weight:650}ol{padding-left:1.4em}li{margin:9px 0}#list{max-height:62vh;overflow:auto}b{font-weight:650}
+</style></head><body><main>
+<header><b>Vault Rewind / 1.0</b><button id="lang"></button></header>
+<h1 id="title"></h1><p id="intro"></p>
+<input id="folder" type="file" webkitdirectory multiple hidden>
+<nav><button id="open"></button><button id="sample"></button><button id="clear"></button></nav>
+<p><small id="privacy"></small></p>
+<div id="status" role="status"></div><div id="list" tabindex="0"></div>
+<section><h2 id="steps"></h2><ol id="guide"></ol></section></main>
+<script>
+'use strict'
+const q=id=>document.getElementById(id)
+let zh=navigator.language.startsWith('zh'),last=null,serial=0
+const t=(a,b)=>zh?b:a
+const write=(id,v)=>{q(id).textContent=v}
+function node(parent,name,v){const n=document.createElement(name);n.textContent=v;parent.append(n);return n}
+function labels(){
+ document.documentElement.lang=zh?'zh-CN':'en'
+ write('lang',zh?'English':'中文')
+ write('title',t('Check before restoring notes','恢复前，先核对复核包'))
+ write('intro',t('Extract a Vault Rewind review ZIP outside the vault. Choose the folder containing report.json. Keep the original vault and the software ZIP separate.','在笔记库外解压 Vault Rewind 复核 ZIP。选择含 report.json 的解压目录，不选原库或软件包。'))
+ write('open',t('Choose extracted folder','选择解压目录'))
+ write('sample',t('Try a sample','查看示例'))
+ write('clear',t('Clear','清除'))
+ write('privacy',t('Offline and read-only. Reads report.json, paths and file sizes. No note text, uploads or automatic restore. Cannot verify file contents.','离线只读。仅读取 report.json、路径和文件大小。不读笔记正文，不上传，不自动恢复，无法核实内容。'))
+ write('steps',t('Restore into a working copy','只在工作副本中恢复'))
+ q('guide').replaceChildren()
+ for(const a of [
+ t('Pause sync. Keep independent backups from both devices. Duplicate a complete vault, including attachments, into a new, unsynced location.','暂停同步并分别备份两端。将一份含附件的完整库复制到全新、不同步的目录。'),
+ t('Check each review ID against Sources. For repeated paths, compare all candidates and decide once. Never copy Selected over a vault.','按编号对照 Sources。路径重复时比较全部候选，每个目标只决定一次。不要把 Selected 整体覆盖到库。'),
+ t('Open a candidate as text. Create a new note beside the working copy first. Check links, attachments and both edits before replacing anything. Leave settings as text.','以文本打开候选，先在工作副本旁另存为新笔记。核对链接、附件和两端修改后再决定是否替换。配置仅作文本参考。'),
+ t('The ZIP omits attachments and unchanged ordinary notes. If a result is wrong, discard only the working copy and restart from your untouched backup.','ZIP 不含附件及未变动的普通笔记。结果有误时仅弃用工作副本，从未改动的备份重新开始。')
+ ])node(q('guide'),'li',a)
+}
+function ensure(v){if(!v)throw Error('invalid')}
+function safe(p){
+ return typeof p==='string'&&p.length>0&&p.length<=1024&& !/[\x00-\x1f\\:*?"<>|\u202a-\u202e\u2066-\u2069]/.test(p)&&
+ p.split('/').every(k=>k&&!/[. ]$/.test(k)&&!/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(k))
+}
+function review(rows,files){
+ ensure(Array.isArray(rows)&&rows.length>0&&rows.length<=24000)
+ const keys=new Map(),ids=new Set(),expected=new Set()
+ const items=rows.map(r=>{
+  ensure(r&&typeof r.id==='string'&&/^\d{4,5}$/.test(r.id)&&!ids.has(r.id)&&safe(r.path))
+  ids.add(r.id)
+  const cfg=/^\.obsidian\/[^/.][^/]*\.json$/i.test(r.path)
+  ensure(cfg===r.config&&(cfg||(/\.md$/i.test(r.path)&&r.path.split('/').every(k=>!k.startsWith('.')))))
+  ensure(['a','b','o','edit','pending'].includes(r.decision))
+  const key=r.path.normalize('NFC').toUpperCase()
+  if(!keys.has(key))keys.set(key,[])
+  keys.get(key).push('#'+r.id)
+  const path='Selected/'+r.id+'/'+r.path+(cfg?'.txt':'')
+  const pending=r.decision==='pending'
+  if(!pending)expected.add(path)
+  const size=files.get(path)
+  return {id:r.id,target:r.path,key,path,cfg,pending,copy:!!r.copy,missing:!pending&&size===undefined,empty:!pending&&size===0}
+ })
+ for(const x of items){const ids=keys.get(x.key);x.duplicate=ids.length>1;if(x.duplicate)x.related=ids.slice(0,8).join(', ')+(ids.length>8?' …':'')}
+ const extra=[...files.keys()].filter(p=>/^Selected\//i.test(p)&&!expected.has(p)).length
+ return {items,extra}
+}
+function display(){
+ q('list').replaceChildren()
+ if(!last){write('status','');return}
+ if(last.error){write('status',t('Could not verify this folder. Select one extracted review with its original report.json. No files changed.','无法核对。请选择单个解压后的复核目录，保留原始 report.json。未更改文件。'));return}
+ const {items,extra,demo}=last
+ const warnings=items.filter(x=>x.duplicate||x.empty||x.missing||x.pending||x.cfg).length
+ write('status',(demo?t('Sample · ','示例 · '):'')+t(items.length+' entries · '+warnings+' need attention · '+extra+' unexpected selections',items.length+' 项 · '+warnings+' 项需留意 · '+extra+' 个额外选择文件'))
+ if(extra)node(q('list'),'article',t('Unexpected files under Selected. Stop and extract again into an empty folder.','Selected 中存在报告之外的文件，请先重新解压至空目录。')).className='warn'
+ for(const x of items){
+  const notes=[]
+  if(x.duplicate)notes.push(t('Shared destination. Resolve once across all IDs. ','多个编号可能对应同一路径，合并核对后只选一次。')+x.related)
+  if(x.missing)notes.push(t('Selection missing or hidden. Recheck the extraction.','选择文件丢失或隐藏，请核对解压结果。'))
+  if(x.empty)notes.push(t('Empty file. Confirm before use.','空文件，使用前确认。'))
+  if(x.cfg)notes.push(t('Settings. Keep as reference text.','配置，仅作文本参考。'))
+  if(x.pending)notes.push(t('Pending. No selection expected.','待决定，无选定结果。'))
+  const card=node(q('list'),'article','')
+  if(notes.length)card.className='warn'
+  node(card,'b','#'+x.id+' · '+x.target+(x.copy?t(' · conflict copy',' · 冲突副本'):''))
+  if(!x.pending)node(card,'code',x.path)
+  node(card,'div',notes.join(' ')||t('File present. Compare its contents before copying.','文件存在，复制前请核对内容。'))
+ }
+}
+q('lang').onclick=()=>{zh=!zh;labels();display()}
+q('clear').onclick=()=>{serial++;last=null;q('folder').value='';display()}
+q('sample').onclick=()=>{
+ serial++
+ const rows=['North/Plan.md','South/Plan.md','North/Plan.md','Lost.md'].map((path,i)=>({path,id:'000'+(i+1),config:false,copy:i===2?'copy.md':null,decision:i===3?'pending':'a'}))
+ last={...review(rows,new Map(rows.slice(0,3).map(r=>['Selected/'+r.id+'/'+r.path,32]))),demo:true};display()
+}
+q('open').onclick=()=>{q('clear').click();q('folder').click()}
+q('folder').onchange=async e=>{
+ const id=++serial,files=new Map()
+ try{
+  let report,root
+  for(const f of e.target.files){
+   const p=f.webkitRelativePath,at=p.indexOf('/')
+   ensure(at>0)
+   if(!root)root=p.slice(0,at)
+   ensure(root===p.slice(0,at))
+   const rel=p.slice(at+1)
+   ensure(!files.has(rel))
+   files.set(rel,f.size)
+   if(rel==='report.json')report=f
+  }
+  ensure(report&&report.size<=32*1024*1024)
+  const rows=JSON.parse(await report.text())
+  if(id!==serial)return
+  last=review(rows,files)
+ }catch{if(id!==serial)return;last={error:true}}
+ if(id===serial){q('folder').value='';display()}
+}
+labels()
+</script></body></html>

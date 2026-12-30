@@ -8,6 +8,8 @@ This free, read-only checker lists named conflict copies alongside their expecte
 
 ## Try it without using any personal files
 
+**Which version would you keep?** Open `restore-check.html` in the download and choose **Try a sample**. Find the two review IDs that point to the same note. [Check your answer and practice restoring into a separate copy / 恢复演练](RESTORE.md). You can try this without a vault or a purchase.
+
 **Two devices edited the same note?** [Try the desktop and phone exercise / 电脑和手机各改了一处](two-devices/README.md). Both copies are named `Plan.md`. Find the two changes before deciding what to keep. No account or connection required after download.
 
 1. Extract the ZIP to a new folder. Open `check.html` in desktop Chrome. You can disconnect from the internet first.
