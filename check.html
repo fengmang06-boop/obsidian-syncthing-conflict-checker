@@ -13,13 +13,18 @@ main{grid-template-columns:1fr 1fr}main>*{min-width:0}h1{font-size:clamp(2.45rem
 #filters{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}#filters[hidden]{display:none}#filters select,#filters input{min-width:0;max-width:100%;flex:1 1 135px;padding:9px;border:1px solid #aac5b6;border-radius:7px;color:#133d32;background:#fff;font-size:16px}#matches{width:100%}#guide-zh{padding:20px 0 25px}#guide-zh summary{font-size:1rem;color:#21533b}#guide-zh p{max-width:72ch}#coverage{margin-top:8px;font-size:.88rem}
 [hidden]{display:none!important}main{padding:48px 0;gap:30px 5%}#change{margin:14px 0}#change>div{padding:10px 14px;border-radius:8px;background:#fff1e4;margin:5px 0}#change>div+div{background:#e3f6e9}#change>div+div b{color:#226146}#change code{white-space:pre-wrap;font-size:1rem}#change b{font-size:.8rem}#pairs:empty,#coverage:empty,#feedback:empty{display:none}#limits,#feedback{margin-top:8px}#feedback{color:#85441a;overflow-wrap:anywhere;font-size:1rem}#privacy{font-size:.9rem;padding:10px 0;border:0}#privacy p{font-size:.9rem}#reset,.report button{font-size:.96rem;margin-top:10px;padding:10px 14px}#results{scroll-margin-top:15px}#results:focus-visible{outline:3px solid #7794ee;outline-offset:4px}.actions{gap:9px}.actions button{padding:13px 16px}#pick{border:0;text-decoration:underline;text-underline-offset:4px;background:none}#guide-zh{padding-top:0}.report li{overflow-wrap:anywhere}#headline{font-size:clamp(2.35rem,4.25vw,4rem)}
 @media(max-width:680px){main{padding:24px 0;gap:16px}.actions{margin:18px 0 10px}.actions button{width:100%;padding:11px}#headline{margin:14px 0}nav .mini{font-size:.84rem}.report{padding:15px}main p.hint{font-size:.9rem}.canvas{padding:14px 10px}.logo{gap:5px}.eyebrow{font-size:.73rem}}
-</style></head><body><div class="frame"><nav><strong class="logo">Vault Rewind</strong><span>Free offline checker · v1.2</span></nav>
-<main><div><div class="eyebrow">Free · Obsidian + Syncthing</div><h1 id="headline">What changed <i>between notes?</i></h1><p id="intro">See the first changed line in two Markdown files, or scan a folder for sync conflict copies.</p>
-<div class="actions"><input hidden type="file" webkitdirectory multiple id="vault"><input hidden type="file" accept=".md,.markdown,.txt,.json" multiple id="notes"><button id="example">Try with sample notes</button><button class="light" id="choose">Compare two files</button><button class="light" id="pick">Check a folder</button></div>
+#editor{margin:12px 0;padding:16px;border:1px solid #c7d6cd;border-radius:14px;background:white}#editor label{display:block;color:#184a3a;font-weight:600;font-size:15px}#editor textarea{display:block;width:100%;resize:vertical;padding:10px 12px;border:1px solid #b5cdc1;border-radius:8px;margin:4px 0 12px;font:400 16px/1.4 system-ui;background:#fafcf9;color:#153f34}#editor small{display:block;margin-top:8px}#editor textarea:focus-visible{outline:3px solid #7794ee;outline-offset:2px}#change code{max-height:200px;overflow:auto;overflow-wrap:anywhere;tab-size:4}#navdiff{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;margin-top:13px}#position{font-size:.88rem;font-weight:650}#navdiff button{margin:0;padding:9px 11px;font-size:.9rem;min-height:42px}#navdiff button:disabled{cursor:default;transform:none}#reason:not(:empty){margin:10px 0;color:#85441a}#pairs button{margin:6px 0 0}#example.light,#pick.light{text-decoration:underline;background:transparent;border:0;padding-left:4px;padding-right:4px}#query{width:100%}#results{align-self:start}.actions{gap:8px 14px}#safety{font-weight:600;color:#245d47}@media(max-width:680px){.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button{font-size:15px;padding:10px 6px;min-height:44px}#editor{padding:12px}#position{font-size:.82rem}.report button{font-size:.88rem}#navdiff button{padding:8px}}
+</style></head><body><div class="frame"><nav><strong class="logo">Vault Rewind</strong><span>Free offline checker · v1.3</span></nav>
+<main><div><div class="eyebrow">Free · Obsidian + Syncthing</div><h1 id="headline">What changed <i>between notes?</i></h1><p id="intro">Paste two versions, choose two notes or check a folder for sync conflicts. Review the changes on this device.</p>
+<div class="actions"><input hidden type="file" webkitdirectory multiple id="vault"><input hidden type="file" accept=".md,.markdown,.txt,.json" multiple id="notes"><button id="paste" aria-controls="editor" aria-expanded="false">Paste two versions</button><button class="light" id="choose">Compare two files</button><button class="light" id="pick">Check a folder</button><button class="light" id="example">Try with sample notes</button></div>
+<div id="editor" hidden>
+<label><span id="labelA">Version A</span><textarea id="leftNote" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" translate="no" rows="4" placeholder="Paste the original here"></textarea></label>
+<label><span id="labelB">Version B</span><textarea id="rightNote" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" translate="no" rows="4" placeholder="Paste the other version here"></textarea></label>
+<button id="runpaste">Compare text</button><small id="pastehint">Text stays in this tab. Up to 2 MiB per side.</small></div>
 <p class="hint" id="safety">No sign-up. Your files stay on this device. Nothing is changed.</p><p class="hint" id="limits">Choose Markdown, TXT or JSON. Select two files together or one at a time. For folder checks, use desktop Chrome and a backup. The browser may say “Upload”.</p><p role="status" id="feedback"></p><button id="reset" hidden>Clear selection</button>
 <details id="privacy"><summary>Privacy &amp; limits · 隐私说明</summary><p class="hint">No analytics. You can disconnect from the internet before opening this file. Select only files you want to compare. Up to 2 MiB each. Clear the report when finished.</p><p class="hint" lang="zh-CN">文件只在本地读取，不会上传或改写。用完可清除结果。</p></details></div>
-<div class="canvas" id="results" tabindex="-1"><div class="report" aria-live="polite"><h2 id="count">Sample · Launch.md</h2><p class="hint" id="summary">Two devices, one changed line</p><div id="change"><div><b>Laptop · line 2</b><code>Launch date · 12 Jan</code></div><div><b>Tablet · line 2</b><code>Launch date · 16 Jan</code></div></div><div id="filters" hidden><select id="view" aria-label="Filter results"><option value="all">All copies</option><option value="review">Needs review</option><option value="different">Different</option><option value="missing">Original missing</option><option value="settings">Settings only</option><option value="skipped">Skipped</option><option value="identical">Identical</option></select><input type="search" id="query" autocomplete="off" placeholder="Filter by path" aria-label="Filter by path"><small id="matches"></small></div><ul id="pairs"></ul><p id="coverage"></p><button id="again" class="light" hidden>Compare my files</button></div><div class="caption" id="caption">Try the sample to check three conflict copies</div></div></main>
-<details id="guide-zh" lang="zh-CN"><summary>中文指南 · 如何检查冲突副本</summary><p>先暂停同步，分别备份各设备的笔记库。点 Try with sample notes 查看模拟结果，或点 Compare two files 自选两份笔记（可分两次选择，单个最大 2 MiB）查看首处不同，或用桌面 Chrome 点 Check a folder，选择笔记库副本的根目录。文件只在本机读取。</p><p>Identical 表示字节相同。Different 表示有差异，也可能仅仅是换行格式不同。Original missing 表示在预期位置未找到原件。Skipped 表示未能比对。用 Needs review 隐藏相同的副本，或选 Settings only 检查配置冲突。没有显示配置文件时，请确认浏览器是否包含了隐藏的 .obsidian 目录。请先核对内容，保留原件和备份。</p></details>
+<div class="canvas" id="results" tabindex="-1"><div class="report" aria-live="polite"><h2 id="count">Sample · Launch.md</h2><p class="hint" id="summary">Two devices, one changed line</p><div id="navdiff" hidden><button id="backdiff" class="light">Previous</button><span id="position"></span><button id="nextdiff" class="light">Next</button></div><p id="reason" class="hint"></p><div id="change"><div><b>Laptop · line 2</b><code>Launch date · 12 Jan</code></div><div><b>Tablet · line 2</b><code>Launch date · 16 Jan</code></div></div><div id="filters" hidden><select id="view" aria-label="Filter results"><option value="all">All copies</option><option value="review">Needs review</option><option value="different">Different</option><option value="missing">Original missing</option><option value="settings">Settings only</option><option value="skipped">Skipped</option><option value="identical">Identical</option></select><input type="search" id="query" autocomplete="off" placeholder="Filter by path" aria-label="Filter by path"><small id="matches"></small></div><ul id="pairs"></ul><p id="coverage"></p><button id="again" class="light" hidden>Compare my files</button> <button class="light" id="erase" hidden>Clear results</button></div><div class="caption" id="caption">Try the sample to check three conflict copies</div></div></main>
+<details id="guide-zh" lang="zh-CN"><summary>中文指南 · 如何检查冲突副本</summary><p>可直接粘贴两段文本对比。扫描笔记库前，请先暂停同步，分别备份各设备的笔记库。点 Try with sample notes 查看模拟结果，或点 Compare two files 自选两份笔记（可分两次选择，单个最大 2 MiB）逐处查看差异，长文本超出对齐上限时仅显示首处不同，或用桌面 Chrome 点 Check a folder，选择笔记库副本的根目录。文件只在本机读取。</p><p>Identical 表示字节相同。Different 表示有差异，也可能仅仅是换行格式不同。Original missing 表示在预期位置未找到原件。Skipped 表示未能比对。用 Needs review 隐藏相同的副本，或选 Settings only 检查配置冲突。没有显示配置文件时，请确认浏览器是否包含了隐藏的 .obsidian 目录。请先核对内容，保留原件和备份。</p></details>
 
 <section><h2>What to do with .sync-conflict files</h2><div class="steps">
 <div><h3>1. Keep both copies</h3><p>Pause sync before reconnecting a second device. Back up each folder separately. A file like Plan.sync-conflict-20261222-113545-ABC1234.md is checked against Plan.md at the same path.</p></div>
@@ -43,14 +48,28 @@ function original(p){
  const notice=t=>{$('feedback').textContent=t}
  const signal=k=>document.dispatchEvent(new Event('vr-'+k))
  if(zh){
-  for(const [id,label] of Object.entries({headline:'两份笔记，哪里改了？',intro:'任选两份笔记查看第一处不同，或扫描整个文件夹，找出同步冲突副本。',example:'用示例试一下',choose:'对比两份文件',pick:'检查文件夹',safety:'无需注册，文件只在本机读取，不会上传或改写。',limits:'支持一次选两份或分两次选择。检查文件夹请用桌面 Chrome 选择备份，浏览器可能显示“上传”。',again:'对比我自己的文件',reset:'清除结果',caption:'示例包含三份冲突副本',count:'示例 · Launch.md',summary:'两台设备，日期不同'}))$(id).textContent=label
+  for(const [id,label] of Object.entries({paste:'粘贴两段文字',runpaste:'对比文字',labelA:'版本 A',labelB:'版本 B',pastehint:'文字仅在本页处理，每段最多 2 MiB。',backdiff:'上一处',nextdiff:'下一处',erase:'清除结果',headline:'两份笔记，哪里改了？',intro:'粘贴两段文字、选择两份笔记，或扫描文件夹查找冲突副本。所有对比都在本机完成。',example:'用示例试一下',choose:'对比两份文件',pick:'检查文件夹',safety:'无需注册，文件只在本机读取，不会上传或改写。',limits:'支持一次选两份或分两次选择。检查文件夹请用桌面 Chrome 选择备份，浏览器可能显示“上传”。',again:'对比我自己的文件',reset:'清除结果',caption:'示例包含三份冲突副本',count:'示例 · Launch.md',summary:'两台设备，日期不同'}))$(id).textContent=label
  }
- const controls=['pick','choose','again','example','reset']
+ if(zh){
+  $('leftNote').placeholder='粘贴原文'
+  $('rightNote').placeholder='粘贴另一版本'
+  $('query').placeholder='按路径查找'
+  Array.from($('view').options).forEach((o,i)=>o.textContent=['全部副本','需要核对','内容不同','缺少原件','仅设置文件','已跳过','完全相同'][i])
+ }
+ const controls=['paste','runpaste','erase','pick','choose','again','example','reset']
  function busy(state){for(const key of controls)$(key).disabled=state}
  let first=null
  const restore={count:$('count').textContent,summary:$('summary').textContent,caption:$('caption').textContent}
  const demoChange=$('change').cloneNode(true)
- function clear(){
+ function editor(open){
+  $('editor').hidden=!open
+  $('paste').setAttribute('aria-expanded',String(open))
+  if(!open)$('leftNote').value=$('rightNote').value=''
+ }
+ function clear(keepText=false){
+  if(!keepText)editor(false)
+  $('erase').hidden=true
+  hideReview()
   first=null
   $('choose').textContent=tr('Compare two files','对比两份文件')
   $('change').replaceChildren()
@@ -71,7 +90,7 @@ function original(p){
   $('example').focus()
  }
  function reveal(){
-  $('again').hidden=false
+  $('again').hidden=$('erase').hidden=false
   $('results').focus({preventScroll:true})
   if(window.matchMedia?.('(max-width:990px)').matches)$('results').scrollIntoView?.({block:'start'})
  }
@@ -82,17 +101,86 @@ function original(p){
   $('summary').textContent=message
   signal('failed')
  }
+ // Bound line alignment cost. Large inputs still have the single-change preview.
+ function align(x,y){
+  if(x.length+y.length>200000)return null
+  let breaks=0
+  for(const c of x+y)if(c==='\n'&&++breaks>6000)return null
+  const a=x.split('\n'),b=y.split('\n')
+  if(a.at(-1)===''&&x.length)a[a.length-1]=null
+  if(b.at(-1)===''&&y.length)b[b.length-1]=null
+  let start=0,n=a.length,m=b.length
+  while(start<n&&start<m&&a[start]===b[start])start++
+  while(n>start&&m>start&&a[n-1]===b[m-1]){n--;m--}
+  const cols=m-start+1,size=(n-start+1)*cols
+  if(size>1200000)return null
+  const table=new Uint16Array(size)
+  for(let i=n-1;i>=start;i--)for(let j=m-1;j>=start;j--){
+   const q=(i-start)*cols+j-start
+   table[q]=a[i]===b[j]?1+table[q+cols+1]:Math.max(table[q+1],table[q+cols])
+  }
+  let i=start,j=start
+  const groups=[]
+  while(i<n||j<m){
+   if(i<n&&j<m&&a[i]===b[j]){i++;j++;continue}
+   const u=i,v=j
+   while(i<n||j<m){
+    if(i<n&&j<m&&a[i]===b[j])break
+    const q=(i-start)*cols+j-start
+    if(i===n||(j<m&&table[q+1]>table[q+cols]))j++
+    else i++
+   }
+   groups.push([{at:u,lines:a.slice(u,i),end:u>=a.length},{at:v,lines:b.slice(v,j),end:v>=b.length}])
+  }
+  return groups
+ }
+ function hideReview(){
+  $('change').replaceChildren()
+  $('navdiff').hidden=true
+  $('backdiff').onclick=$('nextdiff').onclick=null
+  $('position').textContent=$('reason').textContent=''
+ }
  function preview(a,b,labels){
+  hideReview()
   const decode=data=>new TextDecoder('utf-8',{fatal:true}).decode(data)
+  const explain=msg=>{$('reason').textContent=msg}
   let x,y
   try{x=decode(a);y=decode(b)}catch{
-   $('coverage').textContent=tr('Text preview needs UTF-8. Keep both files.','文本预览需要 UTF-8 编码，请保留两份文件。')
+   explain(tr('Text preview needs UTF-8. Keep both files.','文本预览需要 UTF-8 编码，请保留两份文件。'))
    return
   }
-  if(x.includes('\0')||y.includes('\0')){$('coverage').textContent=tr('Binary content. No preview.','不预览二进制内容。');return}
+  if(x.includes('\0')||y.includes('\0')){explain(tr('Binary content. No preview.','不预览二进制内容。'));return}
   const norm=v=>v.replace(/\r\n?/g,'\n')
   x=norm(x);y=norm(y)
-  if(x===y){$('coverage').textContent=tr('Only line endings or a UTF-8 byte order mark differ.','仅换行符或 UTF-8 字节顺序标记不同。');return}
+  if(x===y){explain(tr('Only line endings or a UTF-8 byte order mark differ.','仅换行符或 UTF-8 字节顺序标记不同。'));return}
+  const groups=align(x,y)
+  if(!groups){
+   explain(tr('Large comparison · only the first difference is shown.','内容较长，仅预览首处不同。'))
+   firstDifference(x,y,labels)
+   return
+  }
+  let index=0
+  function render(){
+   $('change').replaceChildren()
+   $('position').textContent=tr('Change '+(index+1)+' of '+groups.length,'第 '+(index+1)+' / '+groups.length+' 处')
+   $('backdiff').disabled=index===0
+   $('nextdiff').disabled=index===groups.length-1
+   groups[index].forEach(({at,lines,end},k)=>{
+    const row=document.createElement('div'),title=document.createElement('b'),code=document.createElement('code')
+    const range=(at+1)+(lines.length>1?'–'+(at+lines.length):'')
+    const location=lines.length?tr((lines.length>1?'lines ':'line ')+range,'第 '+range+' 行'):tr('no matching line','无对应行')
+    title.textContent=labels[k]+' · '+location
+    code.textContent=lines.length?lines.map(l=>l===null?tr('(end of file)','（文件结束）'):l||tr('(blank line)','（空行）')).join('\n'):end?tr('(end of file)','（文件结束）'):tr('(no text here)','（此处无内容）')
+    row.append(title,code);$('change').append(row)
+   })
+  }
+  $('navdiff').hidden=false
+  $('backdiff').onclick=()=>{if(index>0){index--;render()}}
+  $('nextdiff').onclick=()=>{if(index<groups.length-1){index++;render()}}
+  render()
+ }
+ function firstDifference(x,y,labels){
+
   let i=0,line=1
   while(i<x.length&&x[i]===y[i]){if(x[i]==='\n')line++;i++}
   for(const [index,str] of [x,y].entries()){
@@ -104,6 +192,42 @@ function original(p){
    code.textContent=snippet||(i===str.length?tr('(end of file)','（文件结束）'):tr('(blank line)','（空行）'))
    row.append(title,code);$('change').append(row)
   }
+ }
+ $('erase').onclick=()=>$('reset').click()
+ $('paste').onclick=()=>{
+  if(!$('editor').hidden){$('leftNote').focus();return}
+  clear()
+  editor(true)
+  $('count').textContent=tr('Ready to compare','准备对比')
+  $('summary').textContent=tr('Enter both versions, then choose Compare text.','输入两个版本后，点「对比文字」。')
+  $('leftNote').focus()
+  signal('paste')
+ }
+ for(const key of ['leftNote','rightNote'])$(key).oninput=()=>{
+  if(!$('erase').hidden)clear(true)
+  notice('')
+  $('count').textContent=tr('Ready to compare','准备对比')
+  $('summary').textContent=tr('Compare again after editing.','编辑后请重新对比。')
+ }
+ $('runpaste').onclick=()=>{
+  const a=$('leftNote').value,b=$('rightNote').value
+  if(!a||!b){
+   notice(tr('Add text on both sides.','请在两边都输入文字。'))
+   $(!a?'leftNote':'rightNote').focus()
+   return
+  }
+  const enc=new TextEncoder()
+  if([a,b].some(t=>t.length>2097152||enc.encode(t).length>2097152)){
+   notice(tr('Choose shorter excerpts, up to 2 MiB each.','请缩短内容，每段最多 2 MiB。'))
+   signal('failed');return
+  }
+  clear(true)
+  $('count').textContent=a===b?tr('Matching text','文字相同'):tr('Text changes','文字差异')
+  $('summary').textContent=tr('Pasted text · browser line endings normalized','粘贴文本 · 浏览器已统一换行符')
+  if(a!==b)preview(enc.encode(a),enc.encode(b),[$('labelA').textContent,$('labelB').textContent])
+  $('caption').textContent=tr('Edit either version to compare again.','修改任一段文字后可重新比较。')
+  signal('textpair')
+  reveal()
  }
  async function compare(files){
   if(!files.length)return
@@ -125,9 +249,9 @@ function original(p){
    const [a,b]=await Promise.all(inputs.map(async f=>new Uint8Array(await f.arrayBuffer())))
    const same=a.length===b.length&&a.every((v,i)=>v===b[i])
    $('count').textContent=same?tr('Identical files','文件完全一致'):tr('Different files','文件有差异')
-   $('summary').textContent=same?inputs.map(f=>f.name).join(' = '):tr('First difference · check both versions','首处不同 · 请核对两份文件')
+   $('summary').textContent=same?inputs.map(f=>f.name).join(' = '):tr('Review both versions','请核对两份文件')
    if(!same)preview(a,b,inputs.map((f,i)=>(i?'B · ':'A · ')+f.name))
-   $('caption').textContent=same?tr('Byte-for-byte match. Keep your backups.','逐字节相同。请保留备份。'):tr('More lines may differ. Neither file was changed.','后面还可能有差异。未修改文件。')
+   $('caption').textContent=same?tr('Byte-for-byte match. Keep your backups.','逐字节相同。请保留备份。'):tr('Neither file was changed.','未修改文件。')
    signal('pair');reveal()
   }catch{fail(tr('Could not read both files. Try local copies.','无法读取文件，请使用本地副本。'))}
   finally{busy(false)}
@@ -178,12 +302,18 @@ function original(p){
     const same=rows.filter(r=>r.status==='Identical').length,skips=rows.filter(r=>r.status.startsWith('Skipped')).length
     $('count').textContent=(example?'Example · ':'')+(rows.length?rows.length+' conflict '+(rows.length===1?'copy':'copies'):'No recognized copies')
     $('summary').textContent=rows.length?[same+' identical',rows.filter(r=>r.status==='Different').length+' different',rows.filter(r=>r.status==='Original missing').length+' missing',skips+' skipped'].join(' · '):map.size+' supported files. Check the folder and keep your backups.'
+    if(zh){
+     $('count').textContent=(example?'示例 · ':'')+(rows.length?rows.length+' 份冲突副本':'未找到可识别的冲突副本')
+     $('summary').textContent=rows.length?'相同 '+same+' · 不同 '+rows.filter(r=>r.status==='Different').length+' · 缺少原件 '+rows.filter(r=>r.status==='Original missing').length+' · 已跳过 '+skips:'已检查 '+map.size+' 份支持的文件。请保留备份。'
+    }
     if(!example){
       const settings=Array.from(map.keys()).filter(p=>/^\.obsidian\//i.test(p)).length
       $('coverage').textContent=settings?settings+' top-level settings files found.':'No top-level .obsidian JSON found. Hidden settings may be absent from this selection.'
     }
+    if(zh&&!example)$('coverage').textContent=$('coverage').textContent.startsWith('No ')?'未见 .obsidian 顶层 JSON，浏览器可能忽略了隐藏目录。':'已找到 .obsidian 顶层配置文件。'
     rows.sort((a,b)=>Number(a.status==='Identical')-Number(b.status==='Identical'))
     const renderRows=()=>{
+     hideReview()
      const view=$('view').value,search=$('query').value.toLowerCase().trim()
      const visible=rows.filter(({path,dest,status})=>{
       if(search&&!path.toLowerCase().includes(search)&&!dest.toLowerCase().includes(search))return false
@@ -195,15 +325,29 @@ function original(p){
       return status.toLowerCase()===view
      })
      $('matches').textContent=visible.length+' of '+rows.length+' shown'
+     if(zh)$('matches').textContent='显示 '+visible.length+' / '+rows.length+' 份'
      box.replaceChildren()
      box.scrollTop=0
      const frag=document.createDocumentFragment()
      for(const {path,dest,status} of visible){
       const li=document.createElement('li'),b=document.createElement('b'),code=document.createElement('code')
       if(status==='Identical')li.className='same'
-      b.textContent=status
+      b.textContent=zh?({'Identical':'完全相同','Different':'内容不同','Original missing':'缺少原件','Skipped · size limit':'超过大小限制','Skipped · read error':'读取失败'}[status]||status):status
       code.textContent=path+' → '+dest
-      li.append(b,code);frag.append(li)
+      li.append(b,code)
+      if(status==='Different'){
+       const inspectPair=document.createElement('button')
+       inspectPair.className='light'
+       inspectPair.textContent=tr('Review changes','查看差异')
+       inspectPair.onclick=()=>{
+        preview(read.get(map.get(dest)),read.get(map.get(path)),[tr('Original · ','原件 · ')+dest,tr('Copy · ','副本 · ')+path])
+        reveal()
+        $('results').scrollIntoView?.({block:'nearest'})
+        if(!example)signal('inspect')
+       }
+       li.append(inspectPair)
+      }
+      frag.append(li)
      }
      box.append(frag)
     }
@@ -230,10 +374,10 @@ function original(p){
  $('vault').onchange=e=>{if(e.target.files.length){signal('chosen');inspect(Array.from(e.target.files))}}
  $('example').onclick=()=>{
    const files=[]
-   for(const [p,v] of [['Projects/Launch','# Launch\nLaunch date · 12 Jan'],['Notes/Travel',null],['Journal/Friday','Lunch']]){
+   for(const [p,v] of [['Projects/Launch','# Launch\nLaunch date · 12 Jan\nTeam · Atlas\nVenue · B12'],['Notes/Travel',null],['Journal/Friday','Lunch']]){
      const file=(name,s)=>({name,size:s.length,arrayBuffer:async()=>new TextEncoder().encode(s).buffer})
      if(v)files.push(file(p+'.md',v))
-     files.push(file(p+'.sync-conflict-20261222-113545-ABC1234.md',p.includes('Launch')?'# Launch\nLaunch date · 16 Jan':'Lunch'))
+     files.push(file(p+'.sync-conflict-20261222-113545-ABC1234.md',p.includes('Launch')?'# Launch\nLaunch date · 16 Jan\nTeam · Atlas\nVenue · TBD':'Lunch'))
    }
    inspect(files,true)
  }
