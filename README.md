@@ -20,6 +20,12 @@ This free, read-only checker lists named conflict copies alongside their expecte
 | Notes/Travel.md | Original missing | Only the conflict copy is in the folder. |
 | .obsidian/community-plugins.json | Different | One list contains a plugin and the other is empty. |
 
+Use **Needs review** to hide exact matches. **Settings only** isolates named settings conflicts. Search for a filename or folder to narrow the current list. Filtering only changes what appears in the report.
+
+## 中文使用说明
+
+先暂停同步，备份各设备上的笔记库，再用桌面 Chrome 打开 `check.html`。点击 **Run example** 查看模拟数据。点击 **Check a folder** 并选择副本的根目录。网页只在本地读取文件。可用 **Needs review** 隐藏字节相同的副本，用 **Settings only** 只看配置冲突，或输入路径筛选。如果浏览器没有读到隐藏的 .obsidian 目录，报告会提醒你。不要仅凭检查结果删除笔记。
+
 ## When checking a real vault
 
 Pause sync and back up each device separately before reconnecting an old device. Choose a **copy** of the vault root. Keep both versions until you have checked the contents. The tool cannot tell you which one is newer. When a file is missing, check for a rename or a backup before doing anything else.

@@ -10,11 +10,13 @@ section{padding:60px 0;border-top:1px solid #d6e2db}h2{font-size:clamp(2.05rem,3
 @media(max-width:680px){.steps,.split{grid-template-columns:1fr}.canvas{padding:26px 11px 16px;border-radius:16px}.file{padding:13px}.cols{gap:6px}.paper{font-size:12px}.paper div{padding:6px}.picks button{font-size:.86rem;padding:7px 10px}.wide{display:none}nav{padding:15px 0}.logo{font-size:1.16rem}main{padding:40px 0}main p{font-size:1.05rem}h1{font-size:clamp(2.55rem,11vw,3.45rem)}.actions .btn{width:100%}.cta{padding:24px}section{padding:38px 0}.caption{font-size:.87rem}.top{font-size:.95rem}.btn.mini{padding:9px 12px}.result{font-size:14px}}
 
 main{grid-template-columns:1fr 1fr}main>*{min-width:0}h1{font-size:clamp(2.45rem,4.7vw,4.4rem)}.report{background:white;border-radius:15px;padding:22px;overflow-wrap:anywhere}.report h2{font-size:1.55rem;line-height:1.22;margin-bottom:8px}.report ul{padding:0;list-style:none;max-height:303px;overflow:auto;margin:16px 0 0}.report li{border-top:1px solid #d9e7de;padding:12px 0;font-size:.93rem}.report code{display:block;color:#445850;font-size:.83rem;margin-top:3px}.report b{color:#915023}.report .same b{color:#247057}.caption{margin-top:16px}#count{font-variant-numeric:tabular-nums}.steps p{overflow-wrap:anywhere}.actions button{font-size:1rem}.actions .light{background:white;color:#123b33}button:disabled{opacity:.55}.split p+p{margin-top:14px}@media(max-width:990px){main{grid-template-columns:1fr}.actions button{flex-grow:1}}
-</style></head><body><div class="frame"><nav><strong class="logo">Vault Rewind</strong><span>Free offline checker · v1.0</span></nav>
+#filters{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}#filters[hidden]{display:none}#filters select,#filters input{min-width:0;max-width:100%;flex:1 1 135px;padding:9px;border:1px solid #aac5b6;border-radius:7px;color:#133d32;background:#fff;font-size:16px}#matches{width:100%}#guide-zh{padding:20px 0 25px}#guide-zh summary{font-size:1rem;color:#21533b}#guide-zh p{max-width:72ch}#coverage{margin-top:8px;font-size:.88rem}
+</style></head><body><div class="frame"><nav><strong class="logo">Vault Rewind</strong><span>Free offline checker · v1.1</span></nav>
 <main><div><div class="eyebrow">Free tool · Obsidian + Syncthing</div><h1>Which conflict copies <i>need a closer look?</i></h1><p>Compare each named conflict file with its original in the same folder. Find exact matches, different versions and missing originals.</p>
 <div class="actions"><input hidden type="file" webkitdirectory multiple id="vault"><button id="pick">Check a folder</button><button class="light" id="example">Run example</button></div>
 <div class="hint">Desktop Chrome · Pause sync and use a copy. Chrome may say “Upload”. Files stay on this device. No analytics. You can disconnect from the internet before opening this file.</div></div>
-<div class="canvas"><div class="report" aria-live="polite"><h2 id="count">Sample report</h2><p class="hint" id="summary">3 conflict copies · 1 exact match</p><ul id="pairs"><li><b>Different</b><code>Projects/Launch.md</code></li><li><b>Original missing</b><code>Notes/Travel.md</code></li><li class="same"><b>Identical</b><code>Journal/Friday.md</code></li></ul></div><div class="caption">Read only · Nothing is deleted or changed</div></div></main>
+<div class="canvas"><div class="report" aria-live="polite"><h2 id="count">Sample report</h2><p class="hint" id="summary">3 conflict copies · 1 exact match</p><div id="filters" hidden><select id="view" aria-label="Filter results"><option value="all">All copies</option><option value="review">Needs review</option><option value="different">Different</option><option value="missing">Original missing</option><option value="settings">Settings only</option><option value="skipped">Skipped</option><option value="identical">Identical</option></select><input type="search" id="query" autocomplete="off" placeholder="Filter by path" aria-label="Filter by path"><small id="matches"></small></div><ul id="pairs"><li><b>Different</b><code>Projects/Launch.md</code></li><li><b>Original missing</b><code>Notes/Travel.md</code></li><li class="same"><b>Identical</b><code>Journal/Friday.md</code></li></ul><p id="coverage"></p></div><div class="caption">Read only · Nothing is deleted or changed</div></div></main>
+<details id="guide-zh" lang="zh-CN"><summary>中文指南 · 如何检查冲突副本</summary><p>先暂停同步，分别备份各设备的笔记库。点 Run example 查看模拟结果，或用桌面 Chrome 点 Check a folder，选择笔记库副本的根目录。文件只在本机读取。</p><p>Identical 表示字节相同。Different 表示有差异，也可能仅仅是换行格式不同。Original missing 表示在预期位置未找到原件。Skipped 表示未能比对。用 Needs review 隐藏相同的副本，或选 Settings only 检查配置冲突。没有显示配置文件时，请确认浏览器是否包含了隐藏的 .obsidian 目录。请先核对内容，保留原件和备份。</p></details>
 
 <section><h2>What to do with .sync-conflict files</h2><div class="steps">
 <div><h3>1. Keep both copies</h3><p>Pause sync before reconnecting a second device. Back up each folder separately. A file like Plan.sync-conflict-20261222-113545-ABC1234.md is checked against Plan.md at the same path.</p></div>
@@ -35,6 +37,11 @@ function original(p){
  async function inspect(files,example=false){
    const box=$('pairs')
    box.replaceChildren()
+   $('filters').hidden=true
+   $('query').value=''
+   $('view').value='all'
+   $('coverage').textContent=''
+   $('view').onchange=$('query').oninput=null
    $('count').textContent='Checking locally…'
    $('summary').textContent=''
    $('example').disabled=$('pick').disabled=true
@@ -72,13 +79,38 @@ function original(p){
     const same=rows.filter(r=>r.status==='Identical').length,skips=rows.filter(r=>r.status.startsWith('Skipped')).length
     $('count').textContent=(example?'Example · ':'')+(rows.length?rows.length+' conflict '+(rows.length===1?'copy':'copies'):'No recognized copies')
     $('summary').textContent=rows.length?[same+' identical',rows.filter(r=>r.status==='Different').length+' different',rows.filter(r=>r.status==='Original missing').length+' missing',skips+' skipped'].join(' · '):map.size+' supported files. Check the folder and keep your backups.'
-    for(const {path,dest,status} of rows.sort((a,b)=>Number(a.status==='Identical')-Number(b.status==='Identical'))){
+    if(!example){
+      const settings=Array.from(map.keys()).filter(p=>/^\.obsidian\//i.test(p)).length
+      $('coverage').textContent=settings?settings+' top-level settings files found.':'No top-level .obsidian JSON found. Hidden settings may be absent from this selection.'
+    }
+    rows.sort((a,b)=>Number(a.status==='Identical')-Number(b.status==='Identical'))
+    const renderRows=()=>{
+     const view=$('view').value,search=$('query').value.toLowerCase().trim()
+     const visible=rows.filter(({path,dest,status})=>{
+      if(search&&!path.toLowerCase().includes(search)&&!dest.toLowerCase().includes(search))return false
+      if(view==='all')return true
+      if(view==='review')return status!=='Identical'
+      if(view==='settings')return /^\.obsidian\//i.test(path)
+      if(view==='missing')return status==='Original missing'
+      if(view==='skipped')return status.startsWith('Skipped')
+      return status.toLowerCase()===view
+     })
+     $('matches').textContent=visible.length+' of '+rows.length+' shown'
+     box.replaceChildren()
+     box.scrollTop=0
+     const frag=document.createDocumentFragment()
+     for(const {path,dest,status} of visible){
       const li=document.createElement('li'),b=document.createElement('b'),code=document.createElement('code')
       if(status==='Identical')li.className='same'
       b.textContent=status
       code.textContent=path+' → '+dest
-      li.append(b,code);box.append(li)
+      li.append(b,code);frag.append(li)
+     }
+     box.append(frag)
     }
+    $('filters').hidden=!rows.length
+    $('view').onchange=$('query').oninput=renderRows
+    renderRows()
 
    }catch{
      $('count').textContent='Could not check this folder'
