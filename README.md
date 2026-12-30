@@ -1,0 +1,38 @@
+# Vault Rewind · Obsidian conflict checker
+
+If Syncthing shows a conflict but your Obsidian notes look fine, check the hidden `.obsidian` folder too. A copy of `community-plugins.json` can have a conflict even when the Markdown files match.
+
+This free, read-only checker lists named conflict copies alongside their expected originals. It compares bytes in your browser and never writes to your vault. You can inspect the entire offline tool in [check.html](check.html).
+
+[Try the browser version](https://vault-rewind.comet-mink-8698.chatgpt.site/syncthing-conflict-files?utm_source=github&utm_medium=community&utm_campaign=checker) · [Download the offline checker and sample files](https://github.com/fengmang06-boop/obsidian-syncthing-conflict-checker/archive/refs/heads/main.zip)
+
+## Try it without using any personal files
+
+1. Extract the ZIP to a new folder. Open `check.html` in desktop Chrome. You can disconnect from the internet first.
+2. Select **Run example**. It should show three pairs, with one identical, one different and one missing original.
+3. Select **Check a folder** and choose the included `sample-vault` folder. Chrome may describe this as uploading. The downloaded file has no network requests or analytics.
+4. Look for the extra settings conflict. If the file picker includes the hidden folder, the expected result is one identical pair, two different pairs and one missing original.
+
+| Sample | Result | Reason |
+| --- | --- | --- |
+| Journal/Friday.md | Identical | The bytes match, including line endings. |
+| Projects/Launch.md | Different | The date changed from pending to approved. |
+| Notes/Travel.md | Original missing | Only the conflict copy is in the folder. |
+| .obsidian/community-plugins.json | Different | One list contains a plugin and the other is empty. |
+
+## When checking a real vault
+
+Pause sync and back up each device separately before reconnecting an old device. Choose a **copy** of the vault root. Keep both versions until you have checked the contents. The tool cannot tell you which one is newer. When a file is missing, check for a rename or a backup before doing anything else.
+
+The scanner pairs `Plan.sync-conflict-20261222-113545-ABC1234.md` with `Plan.md` in the same directory. It also recognizes several named Obsidian, Dropbox and Supabase Jump patterns. A generic `Plan (2).md` is ambiguous and skipped. A clean report cannot rule out silent overwrites.
+
+- Supported files include Markdown outside hidden directories and JSON directly inside `.obsidian`. Browser folder access can omit hidden files.
+- Up to 12,000 supported files. Only matching pairs are read, up to 2 MiB per file and 32 MiB combined.
+- Attachments, plugin subfolders, sync engine repairs and restoring missing data are outside the scope of this checker.
+- If reporting an issue, use invented filenames and synthetic examples. Never post private notes, settings, or account details.
+
+## About the project
+
+This is the free checker from Vault Rewind, developed with AI assistance. We also offer a separate [offline review tool](https://vault-rewind.comet-mink-8698.chatgpt.site/?utm_source=github&utm_medium=community&utm_campaign=checker) for $9 to compare two folders against a shared backup and export reviewed changes. The checker here needs no purchase or account. The web version counts visits and actions by source without collecting file names or contents.
+
+Independent of Obsidian and Syncthing.

@@ -1,0 +1,100 @@
+<!doctype html><html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Find Syncthing conflict files in your Obsidian vault | Vault Rewind</title>
+<meta name="description" content="Check .sync-conflict Markdown files against their originals for free. Find identical, different and missing copies locally, without uploading notes.">
+
+<style>
+*{box-sizing:border-box}body{margin:0;color:#123b33;background:#f7faf6;font:17px/1.6 "Segoe UI",Arial,sans-serif;--deep:#103f34;--acid:#c1fb89}a{color:inherit;text-underline-offset:4px}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #7794ee;outline-offset:4px}nav,footer,.flex,.actions,.logo,.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}nav,footer,.top{justify-content:space-between}.frame{max-width:1240px;width:90%;margin:auto}nav{padding:23px 0;border-bottom:1px solid #d5e0d9}.logo{font-size:1.4rem;font-weight:750;text-decoration:none;letter-spacing:-.04em;gap:10px}nav .flex{gap:28px;font-weight:600;font-size:1rem}nav a{text-decoration:none}.btn,button{border:0;font:inherit;font-size:1rem;font-weight:650;padding:14px 22px;background:var(--deep);color:white;border-radius:9px;text-decoration:none;display:inline-flex;cursor:pointer;align-items:center;justify-content:center;gap:12px;transition:transform .16s}.btn:hover,button:hover{transform:translateY(-2px);background:#225f4c}.btn.mini{padding:10px 18px;font-size:.95rem}.light{background:white;color:var(--deep);border:1px solid #c7d6cd}.light:hover{background:#edf5ec}main{padding:76px 0 64px;display:grid;grid-template-columns:1fr 1.08fr;gap:5.4%;align-items:center}.eyebrow{font-size:.84rem;letter-spacing:.11em;text-transform:uppercase;font-weight:700;display:flex;align-items:center;gap:9px;color:#397058}.eyebrow:before{content:'';width:25px;height:2px;background:#498062}
+h1,h2,h3,p{margin:0}h1,h2{line-height:1.05;letter-spacing:-.055em;text-wrap:balance}h1{font-size:clamp(3rem,5.05vw,4.85rem);margin:22px 0 24px;font-weight:700}h1 i{font-family:Georgia,serif;font-weight:500;color:#377858}p{color:#4b655d}main p{max-width:485px;font-size:1.15rem}.actions{margin:30px 0 14px;gap:12px}.hint,small{font-size:.925rem;color:#50695e}.canvas{position:relative;isolation:isolate;border-radius:25px;padding:42px 30px 32px;background-color:#154639;background-image:radial-gradient(#ffffff21 1px,transparent 1.2px);background-size:17px 17px;overflow:hidden}.canvas:before,.canvas:after{content:'';position:absolute;width:390px;height:390px;border:1px solid #8cc99a44;border-radius:50%;left:-180px;top:-180px;z-index:-1;box-shadow:0 0 0 34px #92bd9b10,0 0 0 68px #92bd9b0d}.canvas:after{left:auto;top:auto;right:-190px;bottom:-190px}.file{padding:18px 20px 24px;background:white;border-radius:13px;box-shadow:0 14px 38px #042e2440;position:relative}.file:before{content:'';position:absolute;background:#b3d8bd;border-radius:13px;inset:-10px 14px 12px;transform:rotate(-2deg);z-index:-1}.top{border-bottom:1px solid #e2ebe4;padding-bottom:12px;gap:6px}.tag{color:#8b461e;background:#fff0de;padding:4px 8px;font-size:.83rem;border-radius:5px;font-weight:600}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:17px 0}.cols b{font-size:.92rem}.paper{background:#f8faf9;border:1px solid #e4ebe5;padding:12px 0;border-radius:8px;font:14px/1.55 Consolas,monospace;margin-top:6px;overflow:hidden}.paper div{padding:5px 11px}.a{background:#ffe8dd;color:#833f1b}.b{background:#d6f5e0;color:#0e5736}.label{font-size:.93rem;font-weight:600}.picks{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.picks button{font-size:.91rem;padding:8px 12px;border:1px solid #d9e3db;color:#174638;background:white}.picks button[aria-pressed=true]{background:#174638;color:white}.result{margin-top:15px;border-radius:8px;padding:13px;background:#edf7e9;color:#21533b;font:15px/1.6 Consolas,monospace}.caption{margin-top:20px;text-align:center;font-size:.95rem;color:#e1f3df}
+section{padding:60px 0;border-top:1px solid #d6e2db}h2{font-size:clamp(2.05rem,3.4vw,3.1rem)}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:48px;margin-top:34px}h3{font-size:1.27rem;letter-spacing:-.03em;margin-bottom:7px}.split{display:grid;grid-template-columns:1fr 1.3fr;gap:65px}.split h2{margin-bottom:20px}details{border-bottom:1px solid #cfddd3;padding:18px 0}details:first-child{padding-top:0}summary{cursor:pointer;font-weight:650}details p{margin-top:10px}.cta{border-radius:18px;background:var(--deep);color:white;padding:34px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px}.cta h2{font-size:2rem}.cta .btn{background:var(--acid);color:var(--deep)}footer{padding:35px 0;font-size:.93rem;color:#456155}.asset{color:#21533b}
+@media(max-width:990px){main{grid-template-columns:1fr;gap:38px;padding:50px 0}.canvas{width:100%;max-width:655px}main p{max-width:620px}h1{font-size:clamp(3rem,8vw,4.4rem)}.steps{gap:23px}.split{gap:30px}}
+@media(max-width:680px){.steps,.split{grid-template-columns:1fr}.canvas{padding:26px 11px 16px;border-radius:16px}.file{padding:13px}.cols{gap:6px}.paper{font-size:12px}.paper div{padding:6px}.picks button{font-size:.86rem;padding:7px 10px}.wide{display:none}nav{padding:15px 0}.logo{font-size:1.16rem}main{padding:40px 0}main p{font-size:1.05rem}h1{font-size:clamp(2.55rem,11vw,3.45rem)}.actions .btn{width:100%}.cta{padding:24px}section{padding:38px 0}.caption{font-size:.87rem}.top{font-size:.95rem}.btn.mini{padding:9px 12px}.result{font-size:14px}}
+
+main{grid-template-columns:1fr 1fr}main>*{min-width:0}h1{font-size:clamp(2.45rem,4.7vw,4.4rem)}.report{background:white;border-radius:15px;padding:22px;overflow-wrap:anywhere}.report h2{font-size:1.55rem;line-height:1.22;margin-bottom:8px}.report ul{padding:0;list-style:none;max-height:303px;overflow:auto;margin:16px 0 0}.report li{border-top:1px solid #d9e7de;padding:12px 0;font-size:.93rem}.report code{display:block;color:#445850;font-size:.83rem;margin-top:3px}.report b{color:#915023}.report .same b{color:#247057}.caption{margin-top:16px}#count{font-variant-numeric:tabular-nums}.steps p{overflow-wrap:anywhere}.actions button{font-size:1rem}.actions .light{background:white;color:#123b33}button:disabled{opacity:.55}.split p+p{margin-top:14px}@media(max-width:990px){main{grid-template-columns:1fr}.actions button{flex-grow:1}}
+</style></head><body><div class="frame"><nav><strong class="logo">Vault Rewind</strong><span>Free offline checker · v1.0</span></nav>
+<main><div><div class="eyebrow">Free tool · Obsidian + Syncthing</div><h1>Which conflict copies <i>need a closer look?</i></h1><p>Compare each named conflict file with its original in the same folder. Find exact matches, different versions and missing originals.</p>
+<div class="actions"><input hidden type="file" webkitdirectory multiple id="vault"><button id="pick">Check a folder</button><button class="light" id="example">Run example</button></div>
+<div class="hint">Desktop Chrome · Pause sync and use a copy. Chrome may say “Upload”. Files stay on this device. No analytics. You can disconnect from the internet before opening this file.</div></div>
+<div class="canvas"><div class="report" aria-live="polite"><h2 id="count">Sample report</h2><p class="hint" id="summary">3 conflict copies · 1 exact match</p><ul id="pairs"><li><b>Different</b><code>Projects/Launch.md</code></li><li><b>Original missing</b><code>Notes/Travel.md</code></li><li class="same"><b>Identical</b><code>Journal/Friday.md</code></li></ul></div><div class="caption">Read only · Nothing is deleted or changed</div></div></main>
+
+<section><h2>What to do with .sync-conflict files</h2><div class="steps">
+<div><h3>1. Keep both copies</h3><p>Pause sync before reconnecting a second device. Back up each folder separately. A file like Plan.sync-conflict-20261222-113545-ABC1234.md is checked against Plan.md at the same path.</p></div>
+<div><h3>2. Review differences first</h3><p>Identical means the bytes match, including line endings. If all pairs match, you may only need this free check. A difference alone cannot tell you which note is newer. Open both versions before choosing.</p></div>
+<div><h3>3. Look for a missing original</h3><p>Check other devices, renamed files and older backups. A missing original here only means the expected path was absent in this selection. Keep the conflict copy until you verify its contents.</p></div></div></section>
+<section class="split"><div><h2>What gets checked?</h2><p>Markdown outside hidden folders and top-level .obsidian JSON. Recognizes Syncthing, Obsidian and some other named copies. Generic numbered duplicates are skipped.</p></div><div><p>Up to 12,000 supported files. Only matching pairs are read, up to 2 MiB per file and 32 MiB total. No attachments or plugin subfolders. No matches does not prove the vault is safe.</p><p></p></div></section>
+<footer>Vault Rewind · Independent of Obsidian and Syncthing</footer></div>
+<script>(()=>{
+ function supported(p){
+  return (/\.md$/i.test(p)&& !p.split('/').some(x=>x.startsWith('.'))) ||
+    /^\.obsidian\/[^/.][^/]*\.json$/i.test(p)
+}
+function original(p){
+  const q=p.replace(/(?:\.sync-conflict-\d{8}-\d{6}(?:-[a-z0-9]+)?| \((?:conflicted copy [^/]+ \d{12,14}|conflict [^/]+ \d{4}-\d\d-\d\d \d{4}|[^/]*conflicted copy \d{4}-\d\d-\d\d)\))(?=\.(?:md|json)$)/i,'')
+  return q!==p && supported(q)?q:null
+}
+ const $=id=>document.getElementById(id)
+ async function inspect(files,example=false){
+   const box=$('pairs')
+   box.replaceChildren()
+   $('count').textContent='Checking locally…'
+   $('summary').textContent=''
+   $('example').disabled=$('pick').disabled=true
+   try{
+    const map=new Map(),read=new Map(),rows=[]
+    let total=0
+    for(const file of files){
+      const full=file.webkitRelativePath
+      const p=full?full.slice(full.indexOf('/')+1):file.name
+      if(!supported(p))continue
+      if(map.has(p))throw Error('duplicate')
+      map.set(p,file)
+      if(map.size>12000)throw Error('limit')
+    }
+    async function bytes(f){
+      if(!read.has(f)){
+        if(f.size>2097152||total+f.size>33554432)return null
+        total+=f.size
+        read.set(f,new Uint8Array(await f.arrayBuffer()))
+      }
+      return read.get(f)
+    }
+    for(const [path,file] of map){
+      const dest=original(path)
+      if(!dest)continue
+      let status='Original missing'
+      if(map.has(dest)){
+        try{
+          const a=await bytes(file),b=await bytes(map.get(dest))
+          status=!a||!b?'Skipped · size limit':a.length===b.length&&a.every((v,i)=>v===b[i])?'Identical':'Different'
+        }catch{status='Skipped · read error'}
+      }
+      rows.push({path,dest,status})
+    }
+    const same=rows.filter(r=>r.status==='Identical').length,skips=rows.filter(r=>r.status.startsWith('Skipped')).length
+    $('count').textContent=(example?'Example · ':'')+(rows.length?rows.length+' conflict '+(rows.length===1?'copy':'copies'):'No recognized copies')
+    $('summary').textContent=rows.length?[same+' identical',rows.filter(r=>r.status==='Different').length+' different',rows.filter(r=>r.status==='Original missing').length+' missing',skips+' skipped'].join(' · '):map.size+' supported files. Check the folder and keep your backups.'
+    for(const {path,dest,status} of rows.sort((a,b)=>Number(a.status==='Identical')-Number(b.status==='Identical'))){
+      const li=document.createElement('li'),b=document.createElement('b'),code=document.createElement('code')
+      if(status==='Identical')li.className='same'
+      b.textContent=status
+      code.textContent=path+' → '+dest
+      li.append(b,code);box.append(li)
+    }
+
+   }catch{
+     $('count').textContent='Could not check this folder'
+     $('summary').textContent='Try a smaller subfolder with unique paths.'
+   }finally{$('example').disabled=$('pick').disabled=false;$('vault').value=''}
+ }
+ $('pick').onclick=()=>$('vault').click()
+ $('vault').onchange=e=>{if(e.target.files.length)inspect(Array.from(e.target.files))}
+ $('example').onclick=()=>{
+   const files=[]
+   for(const [p,v] of [['Projects/Launch','12 Jan'],['Notes/Travel',null],['Journal/Friday','Lunch']]){
+     const file=(name,s)=>({name,size:s.length,arrayBuffer:async()=>new TextEncoder().encode(s).buffer})
+     if(v)files.push(file(p+'.md',v))
+     files.push(file(p+'.sync-conflict-20261222-113545-ABC1234.md',p.includes('Launch')?'16 Jan':'Lunch'))
+   }
+   inspect(files,true)
+ }
+})()
+</script></body></html>
