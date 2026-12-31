@@ -15,9 +15,13 @@
 3. Match each ID to its originals in `Sources` and its decision in `Selected`. For conflict copies, left and right can come from the same device. Pending items have no selection. Unconfirmed edits are excluded. Keep settings ending in `.json.txt` as text.
 4. Make a fresh, unsynced **working copy of a complete backup**. Save each reviewed note under a new, unused name in the matching folder, such as `North/Plan.review.md`. Refuse overwrite prompts. Check both edits, links and attachments manually. If anything looks wrong, start again from the untouched backup. Keep sync paused until you have reconciled both devices.
 
-The checker never writes files. It cannot validate the contents, check every source, or tell which version is correct. A review ZIP contains unencrypted text. Attachments and unchanged ordinary notes stay outside it.
+For an unedited selection, the checker shows the corresponding source path and flags a difference in byte length. It also checks for missing source files required by the comparison type. Edited drafts can legitimately differ in size. If a source is missing or hidden, stop and check the original archive. The page never reads note bodies. Equal sizes alone cannot prove that contents match. To check a selection against its source byte for byte, use **Two files** in `attachments.html`. A review ZIP contains unencrypted text. Attachments and unchanged ordinary notes stay outside it.
 
 ## Attachments
+
+**Which map changed?** Open `attachments.html` and choose **Two folders** → **Try folder example**. There are four paths. Only `North/Map.pdf` differs at byte 4. `South/Map.pdf` matches. Two images appear on just one side each. Choose **Show all** to see the matching file too. The example uses synthetic bytes.
+
+For real backups, pick the corresponding attachment subfolder on each side. All browser-visible files under those roots are included, up to 12,000 per side. Exact relative paths are paired. Check case and Unicode warnings manually. A one-sided path can mean a rename or a hidden file. The tool cannot identify which version is newer. Do not copy over a backup.
 
 Two devices can save different annotations under the same PDF filename. A note comparison alone cannot tell you whether the attachments match. Use the separate free `attachments.html` from the extracted download. No purchase or review ZIP required.
 
@@ -34,6 +38,10 @@ The free sample works without payment. The [desktop edition](https://vault-rewin
 Payment verification and delivery require a connection. If offline, reconnect and reopen the Stripe return page or [My download](https://vault-rewind.comet-mink-8698.chatgpt.site/order) in the original browser. Keep its cookies for the 30-day recovery window. Delayed payments must clear first. Retry the download and check your Downloads folder before trying again. Do not pay twice. For missing downloads or refund requests, email service@mensskull.com with only your receipt reference. Never send card details, private links or vault data.
 
 ## 中文演练
+
+**一次检查两个附件目录。** 打开 `attachments.html`，选“两个文件夹”再点“试用目录示例”。四条路径中，北区地图 `North/Map.pdf` 在第 4 字节不同，南区同名地图一致，其余两张图分别只在一侧出现。点“查看全部”可看到一致项。真实比较时选择层级相同的附件子目录。每侧最多 12,000 个浏览器可见文件。单侧出现可能源于改名或隐藏，大小写或 Unicode 变体应人工核对。
+
+**检查恢复文件。** `restore-check.html` 会提示必要原文缺失，以及直接选定的版本与对应原文大小不符。遇到异常先停下核对原始 ZIP。手工编辑稿允许大小变化。页面不读取笔记正文。大小相同仍可在 `attachments.html` 的“两份文件”模式逐字节核对。
 
 **单独检查附件。** 同一份 PDF 在两台设备上批注后，即使文件同名、大小相等，内容也可能不同。先暂停同步，分别完整备份两端。确认附件已下载到本机。打开免费包中的 `attachments.html`，点“试用等大小示例”。两份示例各 4 字节，第 4 字节不同。
 

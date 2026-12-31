@@ -1,10 +1,16 @@
 # Vault Rewind · Obsidian conflict checker
 
-If Syncthing shows a conflict but your Obsidian notes look fine, check the hidden `.obsidian` folder too. A copy of `community-plugins.json` can have a conflict even when the Markdown files match.
-
-This free, read-only checker lists named conflict copies alongside their expected originals. It compares bytes in your browser and never writes to your vault. You can inspect the entire offline tool in [check.html](check.html).
+Compare two versions before you reconnect a device. All three tools are free, read-only and work offline after extraction.
 
 [Try the browser version](https://vault-rewind.comet-mink-8698.chatgpt.site/syncthing-conflict-files?utm_source=github&utm_medium=community&utm_campaign=checker) · [Download the offline checker and sample files](https://github.com/fengmang06-boop/obsidian-syncthing-conflict-checker/archive/refs/heads/main.zip)
+
+| What do you still have? | Open in the extracted folder | First step |
+|---|---|---|
+| Two notes or a named conflict copy | [check.html](check.html) | Compare two files or scan a vault copy. Check top-level settings too. |
+| Two copies of a PDF, or two attachment folders | [attachments.html](attachments.html) | Select **Two folders** and **Try folder example**. Find the map with changed bytes. |
+| An extracted Vault Rewind review | [restore-check.html](restore-check.html) | Check the selected files against their source paths before copying. |
+
+If a version has already disappeared, keep sync paused and look for another backup or version history first. These tools cannot reconstruct missing content.
 
 ## Try it without using any personal files
 
@@ -52,7 +58,7 @@ The scanner pairs `Plan.sync-conflict-20261222-113545-ABC1234.md` with `Plan.md`
 
 - Supported files include Markdown outside hidden directories and JSON directly inside `.obsidian`. Browser folder access can omit hidden files.
 - Up to 12,000 supported files. Only matching pairs are read, up to 2 MiB per file and 32 MiB combined.
-- Attachments, plugin subfolders, sync engine repairs and restoring missing data are outside the scope of this checker.
+- The note scanner skips attachments and plugin subfolders. Use the separate attachment checker for byte comparisons. None of these tools repairs the sync engine.
 - If reporting an issue, use invented filenames and synthetic examples. Never post private notes, settings, or account details.
 
 ## About the project

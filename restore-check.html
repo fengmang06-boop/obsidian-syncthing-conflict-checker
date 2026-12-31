@@ -51,6 +51,8 @@ function review(rows,files){
   const cfg=/^\.obsidian\/[^/.][^/]*\.json$/i.test(r.path)
   ensure(cfg===r.config&&(cfg||(/\.md$/i.test(r.path)&&r.path.split('/').every(k=>!k.startsWith('.')))))
   ensure(['a','b','o','edit','pending'].includes(r.decision))
+  ensure(['same','different','both','onlyA','onlyB','single','missing','gone'].includes(r.status))
+  ensure(r.copy==null||safe(r.copy))
   const key=r.path.normalize('NFC').toUpperCase()
   if(!keys.has(key))keys.set(key,[])
   keys.get(key).push('#'+r.id)
@@ -58,7 +60,16 @@ function review(rows,files){
   const pending=r.decision==='pending'
   if(!pending)expected.add(path)
   const size=files.get(path)
-  return {id:r.id,target:r.path,key,path,cfg,pending,copy:!!r.copy,missing:!pending&&size===undefined,empty:!pending&&size===0}
+  const prefix='Sources/'+r.id+'/',suffix=cfg?'.txt':''
+  const sources={a:prefix+'Left/'+r.path+suffix,b:prefix+'Right/'+(r.copy||r.path)+suffix,o:prefix+'Base/'+r.path+suffix}
+  const picked=sources[r.decision]
+  const sides=Number(files.has(sources.a))+Number(files.has(sources.b))
+  const minSides=r.status==='gone'?0:['single','missing'].includes(r.status)?1:2
+  const needsBase=['both','onlyA','onlyB','gone','missing'].includes(r.status)
+  const sourceMissing=sides<minSides||(needsBase&&!files.has(sources.o))||
+   (!!r.copy&&!files.has(sources.b))||!!(picked&&!files.has(picked))
+  const mismatch=!!(picked&&files.has(picked)&&size!==undefined&&size!==files.get(picked))
+  return {id:r.id,target:r.path,key,path,cfg,pending,copy:!!r.copy,missing:!pending&&size===undefined,empty:!pending&&size===0,sourceMissing,mismatch,picked}
  })
  for(const x of items){const ids=keys.get(x.key);x.duplicate=ids.length>1;if(x.duplicate)x.related=ids.slice(0,8).join(', ')+(ids.length>8?' …':'')}
  const extra=[...files.keys()].filter(p=>/^Selected\//i.test(p)&&!expected.has(p)).length
@@ -69,14 +80,16 @@ function display(){
  if(!last){write('status','');return}
  if(last.error){write('status',t('Could not verify this folder. Select one extracted review with its original report.json. No files changed.','无法核对。请选择单个解压后的复核目录，保留原始 report.json。未更改文件。'));return}
  const {items,extra,demo}=last
- const warnings=items.filter(x=>x.duplicate||x.empty||x.missing||x.pending||x.cfg).length
- write('status',(demo?t('Sample · ','示例 · '):'')+t(items.length+' entries · '+warnings+' need attention · '+extra+' unexpected selections',items.length+' 项 · '+warnings+' 项需留意 · '+extra+' 个额外选择文件'))
+ const warnings=items.filter(x=>x.duplicate||x.empty||x.missing||x.pending||x.cfg||x.sourceMissing||x.mismatch).length
+ write('status',(demo?t('Sample · ','示例 · '):'')+t(items.length+(items.length===1?' entry':' entries')+' · '+warnings+(warnings===1?' needs':' need')+' attention · '+extra+(extra===1?' unexpected selection':' unexpected selections'),items.length+' 项 · '+warnings+' 项需留意 · '+extra+' 个额外选择文件'))
  if(extra)node(q('list'),'article',t('Unexpected files under Selected. Stop and extract again into an empty folder.','Selected 中存在报告之外的文件，请先重新解压至空目录。')).className='warn'
  for(const x of items){
   const notes=[]
   if(x.duplicate)notes.push(t('Shared destination. Resolve once across all IDs. ','多个编号可能对应同一路径，合并核对后只选一次。')+x.related)
   if(x.missing)notes.push(t('Selection missing or hidden. Recheck the extraction.','选择文件丢失或隐藏，请核对解压结果。'))
   if(x.empty)notes.push(t('Empty file. Confirm before use.','空文件，使用前确认。'))
+  if(x.sourceMissing)notes.push(t('Source missing or hidden. Stop and check the original ZIP.','原文缺失或被隐藏。请暂停恢复，检查原始 ZIP。'))
+  if(x.mismatch)notes.push(t('Size does not match the selected source. Do not copy this file.','文件大小与所选原文不一致，请勿复制该文件。'))
   if(x.cfg)notes.push(t('Settings. Keep as reference text.','配置，仅作文本参考。'))
   if(x.pending)notes.push(t('Pending. No selection expected.','待决定，无选定结果。'))
   const card=node(q('list'),'article','')
@@ -84,6 +97,7 @@ function display(){
   node(card,'b','#'+x.id+' · '+x.target+(x.copy?t(' · conflict copy',' · 冲突副本'):''))
   if(!x.pending)node(card,'code',x.path)
   node(card,'div',notes.join(' ')||t('File present. Compare its contents before copying.','文件存在，复制前请核对内容。'))
+  if(x.picked)node(card,'code',x.picked)
  }
 }
 q('lang').onclick=()=>{zh=!zh;labels();display()}
@@ -91,7 +105,14 @@ q('clear').onclick=()=>{serial++;last=null;q('folder').value='';display()}
 q('sample').onclick=()=>{
  serial++
  const rows=['North/Plan.md','South/Plan.md','North/Plan.md','Lost.md'].map((path,i)=>({path,id:'000'+(i+1),config:false,copy:i===2?'copy.md':null,decision:i===3?'pending':'a'}))
- last={...review(rows,new Map(rows.slice(0,3).map(r=>['Selected/'+r.id+'/'+r.path,32]))),demo:true};display()
+ const files=new Map()
+ for(const r of rows){
+  r.status='different'
+  files.set('Sources/'+r.id+'/Left/'+r.path,32)
+  files.set('Sources/'+r.id+'/Right/'+(r.copy||r.path),31)
+  if(r.decision!=='pending')files.set('Selected/'+r.id+'/'+r.path,32)
+ }
+ last={...review(rows,files),demo:true};display()
 }
 q('open').onclick=()=>{q('clear').click();q('folder').click()}
 q('folder').onchange=async e=>{

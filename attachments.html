@@ -4,15 +4,32 @@
 <title>Vault Rewind · Compare two attachments offline</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f5ed;color:#173d36;font:16px/1.55 system-ui,sans-serif}main{max-width:850px;margin:auto;padding:24px clamp(16px,5vw,42px) 50px}header,nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{font:normal clamp(34px,5vw,52px)/1.1 Georgia,serif;margin:32px 0 12px}p{margin:10px 0 20px}button{padding:10px 16px;border:1px solid #98b8af;border-radius:10px;background:white;color:#19473d;font:600 16px/1.4 system-ui;cursor:pointer;min-height:46px}button:hover{border-color:#19473d}button:focus-visible{outline:3px solid #ae621c;outline-offset:3px}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}section,article{background:white;border-radius:14px;padding:20px;overflow-wrap:anywhere}section button{background:#15503e;color:white;width:100%}section div{margin-top:12px;white-space:pre-line;unicode-bidi:plaintext}article{margin:18px 0;border-left:5px solid #649480}article[data-state=warn]{background:#fff1dc;color:#743713;border-color:#be6823}h2{font-size:21px;margin:0 0 6px}progress{width:100%;accent-color:#15503e}small{display:block;font-size:14px;margin-top:22px}
+#mode{margin-top:20px}button[aria-pressed=true]{background:#173d36;color:white}
+#results{margin-top:18px}#results article{margin:8px 0;padding:12px 16px}
+#results b{display:block;white-space:pre-wrap;unicode-bidi:plaintext}
+#results small{margin:4px 0}button:disabled{opacity:.55;cursor:default}
 </style></head><body><main>
 <header><b>Vault Rewind / Offline</b><button id="lang"></button></header>
+<nav id="mode"><button id="one"></button><button id="many"></button></nav>
 <h1 id="title"></h1><p id="intro"></p>
+<div id="single">
 <div class="pair">
 <section><input hidden type="file" id="a"><button id="first"></button><div id="left"></div></section>
 <section><input hidden type="file" id="b"><button id="second"></button><div id="right"></div></section>
 </div>
 <article id="card"><div role="status"><h2 id="result"></h2><div id="detail"></div></div><progress id="bar" max="1" hidden aria-label="Comparison progress"></progress></article>
 <nav><button id="sample"></button><button id="clear"></button></nav>
+</div>
+<div id="batch" hidden>
+<div class="pair">
+<section><input hidden type="file" id="dirA" webkitdirectory multiple><button id="pickA"></button><div id="rootA"></div></section>
+<section><input hidden type="file" id="dirB" webkitdirectory multiple><button id="pickB"></button><div id="rootB"></div></section>
+</div>
+<article id="overview"><h2 role="status" id="summary"></h2><div id="counts"></div>
+<progress id="progress" hidden aria-label="Folder comparison progress"></progress></article>
+<nav><button id="example"></button><button id="stop"></button><button id="filter" hidden></button></nav>
+<small id="scope"></small><div id="results"></div><button id="more" hidden></button>
+</div>
 <p id="next"></p><small id="limits"></small>
 </main>
 <script>
@@ -48,6 +65,21 @@ function render(){
  q('bar').hidden=state!=='reading'
  label('next',t('Keep both originals. If versions differ, copy them under distinct names into a new unsynced folder. Review annotations and note links there before resuming sync.','保留两份原件。若内容不同，将它们分别另存为不同文件名，放进新的非同步目录。核对批注与笔记链接后再恢复同步。'))
 }
+async function byteCheck(a,b,valid,progress){
+ if(!a.size||!b.size)return {kind:'empty'}
+ if(a.size!==b.size)return {kind:'size'}
+ const step=1024*1024
+ for(let pos=0;pos<a.size;pos+=step){
+  const end=Math.min(a.size,pos+step)
+  const [x,y]=await Promise.all([a,b].map(f=>f.slice(pos,end).arrayBuffer()))
+  if(!valid())return null
+  if(x.byteLength!==end-pos||y.byteLength!==end-pos)throw Error()
+  const u=new Uint8Array(x),v=new Uint8Array(y)
+  for(let i=0;i<u.length;i++)if(u[i]!==v[i])return {kind:'diff',at:pos+i+1}
+  progress(end/a.size)
+ }
+ return {kind:'same'}
+}
 async function compare(){
  const token=++revision,[a,b]=pair
  offset=0;q('bar').value=0
@@ -57,26 +89,16 @@ async function compare(){
  else state='reading'
  render()
  if(state!=='reading')return
- const step=1024*1024
  try{
-  for(let pos=0;pos<a.size;pos+=step){
-   const end=Math.min(a.size,pos+step)
-   const [x,y]=await Promise.all([a,b].map(f=>f.slice(pos,end).arrayBuffer()))
-   if(revision!==token)return
-   if(x.byteLength!==end-pos||y.byteLength!==end-pos)throw Error()
-   const u=new Uint8Array(x),v=new Uint8Array(y)
-   for(let i=0;i<u.length;i++)if(u[i]!==v[i]){
-    offset=pos+i+1;state='diff';render();return
-   }
-   q('bar').value=end/a.size
-  }
-  state='same'
+  const result=await byteCheck(a,b,()=>revision===token,x=>q('bar').value=x)
+  if(revision!==token||!result)return
+  state=result.kind;offset=result.at||0
  }catch{if(revision!==token)return;state='error'}
  render()
 }
 function reset(){revision++;pair=[null,null];sample=false;state='ready';q('a').value='';q('b').value='';render()}
 q('clear').onclick=reset
-q('lang').onclick=()=>{zh=!zh;render()}
+q('lang').onclick=()=>{zh=!zh;render();paint()}
 q('sample').onclick=()=>{
  reset();sample=true
  pair=[1,2].map(v=>new File([new Uint8Array([0,255,128,v])],'sample.bin'))
@@ -95,5 +117,128 @@ q('sample').onclick=()=>{
   return compare()
  }
 })
-render()
+let batch=false,dirs=[null,null],run=0,rows=[],example=false,phase='idle',showAll=false,limit=80,total=0
+function paint(){
+ const set=(id,v)=>q(id).textContent=v
+ set('one',t('Two files','两份文件'));set('many',t('Two folders','两个文件夹'))
+ q('one').setAttribute('aria-pressed',String(!batch));q('many').setAttribute('aria-pressed',String(batch))
+ q('single').hidden=batch;q('batch').hidden=!batch
+ if(!batch)return
+ set('title',t('Which attachments changed?','哪些附件发生了变化？'))
+ set('intro',t('Pause sync. Choose the matching attachment folder in each backup. Every file the browser lists is included. Comparison starts after both selections.','暂停同步。从两份备份中选择对应的附件目录。浏览器列出的所有文件都会参与核对，选完两份后自动开始。'))
+ set('scope',t('Exact relative paths only. Check that the backups are distinct and fully downloaded. Hidden files may be omitted. A one-sided path could be a rename. Never delete a file based on this list. Limit 12,000 files per side.','按完整相对路径精确匹配。请确认两份备份来自不同位置且已完整下载。浏览器可能隐藏文件。单侧路径可能是改名，切勿据此删除。每侧最多 12,000 个文件。'))
+ for(const [i,k] of ['A','B'].entries()){
+  set('pick'+k,t('Choose folder ','选择文件夹 ')+k)
+  const d=dirs[i]
+  set('root'+k,d?d.root+' · '+d.map.size+t(' files',' 个文件'):t('No folder selected','尚未选择目录'))
+ }
+ set('example',t('Try folder example','试用目录示例'));set('stop',t('Stop and clear','停止并清除'))
+ set('more',t('Show more','显示更多'));set('filter',showAll?t('Only issues','只看需复核项'):t('Show all','查看全部'))
+ const done=phase==='done',busy=phase==='busy'
+ const labels={same:t('Identical bytes','字节相同'),diff:t('Different bytes','内容不同'),size:t('Different sizes','大小不同'),onlyA:t('Seen only in A','仅在 A 发现'),onlyB:t('Seen only in B','仅在 B 发现'),empty:t('Empty file','空文件'),error:t('Read failed','读取失败')}
+ const counts=new Map()
+ for(const r of rows)counts.set(r.kind,(counts.get(r.kind)||0)+1)
+ const review=r=>r.kind!=='same'||r.collision
+ const attention=rows.filter(review)
+ const messages={idle:t('Waiting for both folders','等待两个目录'),busy:t('Checking files…','正在核对…'),invalid:t('Invalid or duplicate path. Select a fresh backup.','目录路径无效或重复，请重选备份。'),large:t('Too many files. Choose a smaller folder.','文件过多，请分批选择子目录。'),empty:t('No files visible. Check folder access.','未发现可见文件，请核对读取权限。'),done:total+t(' paths · ',' 条路径 · ')+attention.length+t(' to review',' 条需复核')}
+ const summary=done&&!zh&&total===1?'1 path · '+attention.length+' to review':messages[phase]
+ set('summary',(example?t('Example · ','示例 · '):'')+summary)
+ set('counts',done?[...counts].map(([k,n])=>labels[k]+' '+n).join(' · '):busy?rows.length+' / '+total:'')
+ q('overview').dataset.state=(done&&attention.length||!['busy','done','idle'].includes(phase))?'warn':'normal'
+ q('progress').hidden=!busy
+ q('results').replaceChildren();q('filter').hidden=!done||!attention.length||attention.length===total;q('more').hidden=true
+ if(!done)return
+ const visible=showAll||!attention.length?rows:attention
+ q('more').hidden=visible.length<=limit
+ for(const r of visible.slice(0,limit)){
+  const card=document.createElement('article')
+  card.dataset.state=review(r)?'warn':'normal'
+  card.dataset.kind=r.kind
+  const name=document.createElement('b'),desc=document.createElement('div'),sizes=document.createElement('small')
+  name.textContent=r.path
+  desc.textContent=labels[r.kind]+(r.at?t(' · First changed byte ',' · 首个不同字节 ')+r.at:'')+(r.collision?t(' · Check case or Unicode variants',' · 请核对大小写或 Unicode 变体'):'')
+  sizes.textContent='A '+(r.a??'—')+'   /   B '+(r.b??'—')+t(' bytes',' 字节')
+  card.append(name,desc,sizes);q('results').append(card)
+ }
+}
+function discard(i){
+ run++;rows=[];phase='idle';total=0;showAll=false;limit=80
+ q('results').replaceChildren();q('rootA').textContent='';q('rootB').textContent=''
+ q('summary').textContent='';q('counts').textContent=''
+ if(example)i=undefined
+ example=false
+ for(const j of [0,1])if(i===undefined||j===i){dirs[j]=null;q(j?'dirB':'dirA').value=''}
+ paint()
+}
+function mode(next){
+ if(next===batch)return
+ batch=next;reset();discard()
+}
+q('one').onclick=()=>mode(false);q('many').onclick=()=>mode(true)
+q('stop').onclick=()=>discard()
+q('filter').onclick=()=>{showAll=!showAll;limit=80;paint()}
+q('more').onclick=()=>{limit+=80;paint()}
+function indexFiles(files){
+ if(!files.length)throw 'empty'
+ if(files.length>12000)throw 'large'
+ const map=new Map()
+ let root
+ for(const file of files){
+  const full=file.webkitRelativePath
+  if(!full||/[\x00-\x1f\\\u202a-\u202e\u2066-\u2069]/.test(full))throw 'invalid'
+  const [folder,...parts]=full.split('/'),path=parts.join('/')
+  root??=folder
+  if(!root||root!==folder||parts.at(-1)!==file.name||parts.some(k=>!k||k==='.'||k==='..')||map.has(path)||!Number.isSafeInteger(file.size)||file.size<0)throw 'invalid'
+  map.set(path,file)
+ }
+ return {root,map}
+}
+async function scan(){
+ const token=++run
+ if(!dirs.every(Boolean)){paint();return}
+ const [a,b]=dirs.map(d=>d.map)
+ const paths=new Set([...a.keys(),...b.keys()])
+ const count=new Map(),key=p=>p.normalize('NFC').toUpperCase()
+ for(const p of paths)count.set(key(p),(count.get(key(p))||0)+1)
+ total=paths.size;phase='busy';q('progress').max=total;q('progress').value=0;paint()
+ for(const path of paths){
+  const x=a.get(path),y=b.get(path)
+  let result
+  if(!x||!y)result={kind:x?'onlyA':'onlyB'}
+  else try{
+   result=await byteCheck(x,y,()=>token===run,f=>q('progress').value=rows.length+f)
+  }catch{result={kind:'error'}}
+  if(token!==run||!result)return
+  rows.push({path,a:x?.size,b:y?.size,collision:count.get(key(path))>1,...result})
+  if(rows.length%64===0){
+   q('counts').textContent=rows.length+' / '+total
+   q('progress').value=rows.length
+   await new Promise(resolve=>setTimeout(resolve,0))
+   if(token!==run)return
+  }
+ }
+ phase='done';paint()
+}
+for(const [i,k] of ['A','B'].entries()){
+ const input=q('dir'+k)
+ q('pick'+k).onclick=()=>{discard(i);input.click()}
+ input.onchange=()=>{
+  if(!batch)return
+  const files=Array.from(input.files)
+  discard(i)
+  try{dirs[i]=indexFiles(files)}
+  catch(e){phase=['empty','large'].includes(e)?e:'invalid';paint();return}
+  return scan()
+ }
+}
+q('example').onclick=()=>{
+ discard();example=true
+ dirs=['A','B'].map((root,i)=>({root,map:new Map([
+  ['North/Map.pdf',new File([new Uint8Array([1,2,3,i])],'Map.pdf')],
+  ['South/Map.pdf',new File(['abc'],'Map.pdf')],
+  [i?'Tablet.png':'Desktop.png',new File(['abc'],'copy.png')]
+ ])}))
+ return scan()
+}
+render();paint()
 </script></body></html>
