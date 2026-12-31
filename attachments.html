@@ -138,7 +138,7 @@ function paint(){
  const labels={same:t('Identical bytes','字节相同'),diff:t('Different bytes','内容不同'),size:t('Different sizes','大小不同'),onlyA:t('Seen only in A','仅在 A 发现'),onlyB:t('Seen only in B','仅在 B 发现'),empty:t('Empty file','空文件'),error:t('Read failed','读取失败')}
  const counts=new Map()
  for(const r of rows)counts.set(r.kind,(counts.get(r.kind)||0)+1)
- const review=r=>r.kind!=='same'||r.collision
+ const review=r=>r.kind!=='same'||r.collision||r.folder
  const attention=rows.filter(review)
  const messages={idle:t('Waiting for both folders','等待两个目录'),busy:t('Checking files…','正在核对…'),invalid:t('Invalid or duplicate path. Select a fresh backup.','目录路径无效或重复，请重选备份。'),large:t('Too many files. Choose a smaller folder.','文件过多，请分批选择子目录。'),empty:t('No files visible. Check folder access.','未发现可见文件，请核对读取权限。'),done:total+t(' paths · ',' 条路径 · ')+attention.length+t(' to review',' 条需复核')}
  const summary=done&&!zh&&total===1?'1 path · '+attention.length+' to review':messages[phase]
@@ -157,6 +157,7 @@ function paint(){
   const name=document.createElement('b'),desc=document.createElement('div'),sizes=document.createElement('small')
   name.textContent=r.path
   desc.textContent=labels[r.kind]+(r.at?t(' · First changed byte ',' · 首个不同字节 ')+r.at:'')+(r.collision?t(' · Check case or Unicode variants',' · 请核对大小写或 Unicode 变体'):'')
+  if(r.folder)desc.textContent+=t(' · Same path is a folder in '+r.folder+'. Keep the file and the folder separate. Do not overwrite either.',' · '+r.folder+' 端有同名文件夹。请分别保留文件和文件夹，切勿互相覆盖。')
   sizes.textContent='A '+(r.a??'—')+'   /   B '+(r.b??'—')+t(' bytes',' 字节')
   card.append(name,desc,sizes);q('results').append(card)
  }
@@ -200,6 +201,17 @@ async function scan(){
  const paths=new Set([...a.keys(),...b.keys()])
  const count=new Map(),key=p=>p.normalize('NFC').toUpperCase()
  for(const p of paths)count.set(key(p),(count.get(key(p))||0)+1)
+ // Folder pickers return files, not directory entries. Only an exact
+ // ancestor with a visible descendant proves that a folder exists.
+ const folderAt=new Map()
+ for(const [local,other,side] of [[a,b,'A'],[b,a,'B']]){
+  for(const name of local.keys()){
+   for(let slash=name.indexOf('/');slash!==-1;slash=name.indexOf('/',slash+1)){
+    const ancestor=name.slice(0,slash)
+    if(other.has(ancestor))folderAt.set(ancestor,side)
+   }
+  }
+ }
  total=paths.size;phase='busy';q('progress').max=total;q('progress').value=0;paint()
  for(const path of paths){
   const x=a.get(path),y=b.get(path)
@@ -209,7 +221,7 @@ async function scan(){
    result=await byteCheck(x,y,()=>token===run,f=>q('progress').value=rows.length+f)
   }catch{result={kind:'error'}}
   if(token!==run||!result)return
-  rows.push({path,a:x?.size,b:y?.size,collision:count.get(key(path))>1,...result})
+  rows.push({path,a:x?.size,b:y?.size,collision:count.get(key(path))>1,folder:folderAt.get(path),...result})
   if(rows.length%64===0){
    q('counts').textContent=rows.length+' / '+total
    q('progress').value=rows.length

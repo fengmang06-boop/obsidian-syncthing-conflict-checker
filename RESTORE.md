@@ -19,6 +19,10 @@ For an unedited selection, the checker shows the corresponding source path and f
 
 ## Attachments
 
+[Try the four-path example in your browser](https://vault-rewind.comet-mink-8698.chatgpt.site/attachments?utm_source=github&utm_medium=community&utm_campaign=restore_files). No personal files or download needed.
+
+**A file on one side and a folder on the other.** The latest offline checker flags this when the other folder contains a visible file. For example, if A holds `Specs.pdf` and B holds `Specs.pdf/draft.txt`, preserve both. A folder with a PDF name cannot substitute for the document. Empty or hidden folders may be invisible to the browser. Check the original devices before making any changes.
+
 **Which map changed?** Open `attachments.html` and choose **Two folders** → **Try folder example**. There are four paths. Only `North/Map.pdf` differs at byte 4. `South/Map.pdf` matches. Two images appear on just one side each. Choose **Show all** to see the matching file too. The example uses synthetic bytes.
 
 For real backups, pick the corresponding attachment subfolder on each side. All browser-visible files under those roots are included, up to 12,000 per side. Exact relative paths are paired. Check case and Unicode warnings manually. A one-sided path can mean a rename or a hidden file. The tool cannot identify which version is newer. Do not copy over a backup.
@@ -38,6 +42,8 @@ The free sample works without payment. The [desktop edition](https://vault-rewin
 Payment verification and delivery require a connection. If offline, reconnect and reopen the Stripe return page or [My download](https://vault-rewind.comet-mink-8698.chatgpt.site/order) in the original browser. Keep its cookies for the 30-day recovery window. Delayed payments must clear first. Retry the download and check your Downloads folder before trying again. Do not pay twice. For missing downloads or refund requests, email service@mensskull.com with only your receipt reference. Never send card details, private links or vault data.
 
 ## 中文演练
+
+[直接试查附件](https://vault-rewind.comet-mink-8698.chatgpt.site/attachments?utm_source=github&utm_medium=community&utm_campaign=restore_files)。不用下载或选择真实文件。若 A 端有文件 `Specs.pdf`，B 端有 `Specs.pdf/draft.txt`，新版离线检查器会提示同一路径在 B 端是文件夹。保留两边，先查清原件。空目录或内容被隐藏的目录可能无法识别。
 
 **一次检查两个附件目录。** 打开 `attachments.html`，选“两个文件夹”再点“试用目录示例”。四条路径中，北区地图 `North/Map.pdf` 在第 4 字节不同，南区同名地图一致，其余两张图分别只在一侧出现。点“查看全部”可看到一致项。真实比较时选择层级相同的附件子目录。每侧最多 12,000 个浏览器可见文件。单侧出现可能源于改名或隐藏，大小写或 Unicode 变体应人工核对。
 

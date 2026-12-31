@@ -2,7 +2,16 @@
 
 Compare two versions before you reconnect a device. All three tools are free, read-only and work offline after extraction.
 
-[Try the browser version](https://vault-rewind.comet-mink-8698.chatgpt.site/syncthing-conflict-files?utm_source=github&utm_medium=community&utm_campaign=checker) · [Download the offline checker and sample files](https://github.com/fengmang06-boop/obsidian-syncthing-conflict-checker/archive/refs/heads/main.zip)
+## Try one task without sharing your vault
+
+* **A note has two versions.** [Try 3 sample conflicts / 试查笔记冲突](https://vault-rewind.comet-mink-8698.chatgpt.site/syncthing-conflict-files?utm_source=github&utm_medium=community&utm_campaign=checker). Which copy has no original in the sample?
+* **An attachment seems missing.** [Try the folder example / 试查缺失附件](https://vault-rewind.comet-mink-8698.chatgpt.site/attachments?utm_source=github&utm_medium=community&utm_campaign=checker_files). Two maps have the same name. Which one changed?
+
+Use the optional feedback buttons after the comparison. If a label was confusing, [tell us which one](https://github.com/fengmang06-boop/obsidian-syncthing-conflict-checker/issues/1) using only the sample names. The discussion is public.
+
+## [Download all three offline tools and examples](https://github.com/fengmang06-boop/obsidian-syncthing-conflict-checker/archive/refs/heads/main.zip)
+
+Extract the ZIP and open the appropriate HTML file in desktop Chrome. You can disconnect from the internet first.
 
 | What do you still have? | Open in the extracted folder | First step |
 |---|---|---|
