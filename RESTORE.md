@@ -17,6 +17,16 @@
 
 The checker never writes files. It cannot validate the contents, check every source, or tell which version is correct. A review ZIP contains unencrypted text. Attachments and unchanged ordinary notes stay outside it.
 
+## Attachments
+
+Two devices can save different annotations under the same PDF filename. A note comparison alone cannot tell you whether the attachments match. Use the separate free `attachments.html` from the extracted download. No purchase or review ZIP required.
+
+1. Pause sync. Back up each entire vault separately and make sure both files are fully downloaded. Use **Try a same-size example** to see why equal file sizes alone are inconclusive.
+2. Choose the attachment from backup A, then its counterpart from backup B. Confirm that you selected distinct locations. Different lengths are reported immediately. For equal lengths the page reads pairs of 1 MiB chunks until the first difference or the end. Byte positions start at 1. Stop and clear drops the selection and ignores any pending result.
+3. If the bytes differ, keep both versions under separate names in a fresh unsynced working folder. For a PDF, inspect each annotation in a trusted viewer and check which version each note should link to. If empty or unreadable, return to the original devices for complete copies. Matching bytes cannot prove either file is intact or current.
+
+This check cannot recover a missing version, interpret annotations or merge attachments. The review ZIP still excludes them. If you [share a test result](https://github.com/fengmang06-boop/obsidian-syncthing-conflict-checker/issues/1), say whether the sample made it clear why to keep both. Never post real files or paths.
+
 ## Getting a purchase back
 
 The free sample works without payment. The [desktop edition](https://vault-rewind.comet-mink-8698.chatgpt.site/?utm_source=github&utm_medium=community&utm_campaign=restore) costs $9 once for personal use. It compares your own folders and exports review ZIPs. Its software ZIP contains `Vault-Rewind.html`. Keep a local copy for offline use.
@@ -24,6 +34,10 @@ The free sample works without payment. The [desktop edition](https://vault-rewin
 Payment verification and delivery require a connection. If offline, reconnect and reopen the Stripe return page or [My download](https://vault-rewind.comet-mink-8698.chatgpt.site/order) in the original browser. Keep its cookies for the 30-day recovery window. Delayed payments must clear first. Retry the download and check your Downloads folder before trying again. Do not pay twice. For missing downloads or refund requests, email service@mensskull.com with only your receipt reference. Never send card details, private links or vault data.
 
 ## 中文演练
+
+**单独检查附件。** 同一份 PDF 在两台设备上批注后，即使文件同名、大小相等，内容也可能不同。先暂停同步，分别完整备份两端。确认附件已下载到本机。打开免费包中的 `attachments.html`，点“试用等大小示例”。两份示例各 4 字节，第 4 字节不同。
+
+从备份 A 和 B 各选一份，确认来自不同位置。大小不同会直接提示，大小相同会分块比较到首个差异或文件末尾，位置从 1 开始计数。若不同，在新的非同步目录分别另存两份，再用可信阅读器核对批注与笔记链接。若为空或读取失败，回原设备找完整文件。即使字节一致也不能证明文件完好或更新。工具无法找回丢失版本、解读或合并批注。无需购买，复核 ZIP 仍不含附件。
 
 解压[免费工具](https://github.com/fengmang06-boop/obsidian-syncthing-conflict-checker/archive/refs/heads/main.zip)，在桌面 Chrome 打开 `restore-check.html`，点“查看示例”。哪两个编号如果直接复制回去会互相覆盖？
 

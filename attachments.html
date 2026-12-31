@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Vault Rewind · Compare two attachments offline</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ed;color:#173d36;font:16px/1.55 system-ui,sans-serif}main{max-width:850px;margin:auto;padding:24px clamp(16px,5vw,42px) 50px}header,nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{font:normal clamp(34px,5vw,52px)/1.1 Georgia,serif;margin:32px 0 12px}p{margin:10px 0 20px}button{padding:10px 16px;border:1px solid #98b8af;border-radius:10px;background:white;color:#19473d;font:600 16px/1.4 system-ui;cursor:pointer;min-height:46px}button:hover{border-color:#19473d}button:focus-visible{outline:3px solid #ae621c;outline-offset:3px}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}section,article{background:white;border-radius:14px;padding:20px;overflow-wrap:anywhere}section button{background:#15503e;color:white;width:100%}section div{margin-top:12px;white-space:pre-line;unicode-bidi:plaintext}article{margin:18px 0;border-left:5px solid #649480}article[data-state=warn]{background:#fff1dc;color:#743713;border-color:#be6823}h2{font-size:21px;margin:0 0 6px}progress{width:100%;accent-color:#15503e}small{display:block;font-size:14px;margin-top:22px}
+</style></head><body><main>
+<header><b>Vault Rewind / Offline</b><button id="lang"></button></header>
+<h1 id="title"></h1><p id="intro"></p>
+<div class="pair">
+<section><input hidden type="file" id="a"><button id="first"></button><div id="left"></div></section>
+<section><input hidden type="file" id="b"><button id="second"></button><div id="right"></div></section>
+</div>
+<article id="card"><div role="status"><h2 id="result"></h2><div id="detail"></div></div><progress id="bar" max="1" hidden aria-label="Comparison progress"></progress></article>
+<nav><button id="sample"></button><button id="clear"></button></nav>
+<p id="next"></p><small id="limits"></small>
+</main>
+<script>
+'use strict'
+const q=id=>document.getElementById(id)
+let zh=navigator.language.startsWith('zh'),pair=[null,null],revision=0,state='ready',sample=false,offset=0
+const t=(en,cn)=>zh?cn:en
+function render(){
+ document.documentElement.lang=zh?'zh-CN':'en'
+ const label=(id,v)=>q(id).textContent=v
+ label('lang',zh?'English':'中文')
+ label('title',t('Are both attachments identical?','两份附件完全一样吗？'))
+ label('intro',t('Pause sync and keep a complete backup from each device. Pick the same attachment from two different backups. Comparison starts automatically.','暂停同步，分别完整备份两台设备。从两份不同的备份各选一次同一附件，自动开始比较。'))
+ label('first',t('Choose from backup A','从备份 A 选择'))
+ label('second',t('Choose from backup B','从备份 B 选择'))
+ label('sample',t('Try a same-size example','试用等大小示例'))
+ label('clear',t('Stop and clear','停止并清除'))
+ label('limits',t('Offline, read-only. Compares file bytes locally, without uploading or opening a preview. No merging, repair or export. The Vault Rewind review ZIP excludes attachments.','离线只读，逐字节比较，不上传或预览。不能合并、修复或导出附件。Vault Rewind 的复核 ZIP 不包含附件。'))
+ pair.forEach((f,i)=>label(i?'right':'left',f?f.name+'\n'+f.size.toLocaleString()+' '+t('bytes','字节'):t('No file selected','尚未选择')))
+ const messages={
+  ready:[t('Waiting for two files','等待选择两份文件'),t('Try the sample to see a difference in two files of equal size.','可通过示例查看大小一样但内容不同的情况。')],
+  reading:[t('Comparing bytes…','正在比较字节…'),t('Leave both files unchanged until the check ends.','请保持两份文件不变，直到完成。')],
+  empty:[t('Empty attachment detected','发现空附件'),t('Check both original devices for a complete copy.','请回到两台原设备寻找完整文件。')],
+  size:[t('Different sizes','文件大小不同'),t('These copies differ in length.','这两份附件的字节数不同。')],
+  diff:[t('Different content','文件内容不同'),t('First different byte, counting from 1 — ','首个不同字节的位置，从 1 开始计数 — ')+offset.toLocaleString()],
+  same:[t('Identical bytes','字节完全一致'),t('Check that you chose two distinct backups. This does not establish file health or which copy is newer.','请确认分别来自两份不同的备份。无法据此判断文件是否完好或哪个更新。')],
+  error:[t('Comparison incomplete','比较未完成'),t('Check access and make both files available locally. Choose both again.','请检查权限及文件是否已完整下载到本机，重新选择两份。')]
+ }
+ const [title,detail]=messages[state]
+ label('result',(sample?t('Example · ','示例 · '):'')+title)
+ label('detail',detail)
+ q('card').dataset.state=['diff','empty','error','size'].includes(state)?'warn':'normal'
+ q('bar').hidden=state!=='reading'
+ label('next',t('Keep both originals. If versions differ, copy them under distinct names into a new unsynced folder. Review annotations and note links there before resuming sync.','保留两份原件。若内容不同，将它们分别另存为不同文件名，放进新的非同步目录。核对批注与笔记链接后再恢复同步。'))
+}
+async function compare(){
+ const token=++revision,[a,b]=pair
+ offset=0;q('bar').value=0
+ if(!a||!b)state='ready'
+ else if(!a.size||!b.size)state='empty'
+ else if(a.size!==b.size)state='size'
+ else state='reading'
+ render()
+ if(state!=='reading')return
+ const step=1024*1024
+ try{
+  for(let pos=0;pos<a.size;pos+=step){
+   const end=Math.min(a.size,pos+step)
+   const [x,y]=await Promise.all([a,b].map(f=>f.slice(pos,end).arrayBuffer()))
+   if(revision!==token)return
+   if(x.byteLength!==end-pos||y.byteLength!==end-pos)throw Error()
+   const u=new Uint8Array(x),v=new Uint8Array(y)
+   for(let i=0;i<u.length;i++)if(u[i]!==v[i]){
+    offset=pos+i+1;state='diff';render();return
+   }
+   q('bar').value=end/a.size
+  }
+  state='same'
+ }catch{if(revision!==token)return;state='error'}
+ render()
+}
+function reset(){revision++;pair=[null,null];sample=false;state='ready';q('a').value='';q('b').value='';render()}
+q('clear').onclick=reset
+q('lang').onclick=()=>{zh=!zh;render()}
+q('sample').onclick=()=>{
+ reset();sample=true
+ pair=[1,2].map(v=>new File([new Uint8Array([0,255,128,v])],'sample.bin'))
+ return compare()
+}
+;['a','b'].forEach((id,i)=>{
+ const input=q(id)
+ q(i?'second':'first').onclick=()=>{
+  if(sample)reset()
+  pair[i]=null;compare();input.value='';input.click()
+ }
+ input.onchange=()=>{
+  const f=input.files[0]
+  if(sample)reset()
+  pair[i]=f||null
+  return compare()
+ }
+})
+render()
+</script></body></html>
