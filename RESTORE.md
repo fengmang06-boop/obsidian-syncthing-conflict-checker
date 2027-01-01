@@ -1,5 +1,7 @@
 # Which copy of Plan.md belongs here?
 
+[Compare sample attachments without downloading anything ↓](#attachments) · [中文附件练习](#中文演练)
+
 [Download the free tools](https://github.com/fengmang06-boop/obsidian-syncthing-conflict-checker/archive/refs/heads/main.zip), extract them and open `restore-check.html` in desktop Chrome. Choose **Try a sample**. Which two IDs could overwrite each other if you copied both back?
 
 - **#0001 and #0003** both point to `North/Plan.md`. A comparison between devices and a conflict copy can each produce a decision for the same note. Compare both before choosing or combining edits.
@@ -19,11 +21,23 @@ For an unedited selection, the checker shows the corresponding source path and f
 
 ## Attachments
 
-[Try the four-path example in your browser](https://vault-rewind.comet-mink-8698.chatgpt.site/attachments?utm_source=github&utm_medium=community&utm_campaign=restore_files). No personal files or download needed.
+**Two PDFs named Map.pdf. Which one changed?** [Open the free local comparison](https://vault-rewind.comet-mink-8698.chatgpt.site/attachments?utm_source=github&utm_medium=community&utm_campaign=restore_files) and press **Try folder example**. Leave both folder pickers alone. The browser compares four synthetic paths on your device. No download, account or personal files needed.
+
+1. Look at the three paths shown for review. Which map differs?
+2. Press **Show all** to see the fourth path. Check the folder name before comparing the two maps.
+
+<details>
+<summary>Check your answer and decide what to keep</summary>
+
+`North/Map.pdf` differs at byte 4. `South/Map.pdf` matches. The two PNGs each appear on only one side. A missing path can mean a rename. The comparison cannot tell which copy is newer. **Keep both backups. Do not overwrite or delete either copy.**
+
+</details>
+
+Was the result clear? On the web page, **Yes, clear** or **Still unsure** sends an optional answer and traffic source. The site counts actions. File names and contents stay local.
+
+**Offline option.** Open the extracted `attachments.html` in desktop Chrome and select **Two folders** → **Try folder example**. With your own files, pause sync and back up both devices separately first. Treat zero bytes or a read failure as an incomplete comparison. Check the originals and reselect both folders.
 
 **A file on one side and a folder on the other.** The latest offline checker flags this when the other folder contains a visible file. For example, if A holds `Specs.pdf` and B holds `Specs.pdf/draft.txt`, preserve both. A folder with a PDF name cannot substitute for the document. Empty or hidden folders may be invisible to the browser. Check the original devices before making any changes.
-
-**Which map changed?** Open `attachments.html` and choose **Two folders** → **Try folder example**. There are four paths. Only `North/Map.pdf` differs at byte 4. `South/Map.pdf` matches. Two images appear on just one side each. Choose **Show all** to see the matching file too. The example uses synthetic bytes.
 
 For real backups, pick the corresponding attachment subfolder on each side. All browser-visible files under those roots are included, up to 12,000 per side. Exact relative paths are paired. Check case and Unicode warnings manually. A one-sided path can mean a rename or a hidden file. The tool cannot identify which version is newer. Do not copy over a backup.
 
@@ -43,9 +57,25 @@ Payment verification and delivery require a connection. If offline, reconnect an
 
 ## 中文演练
 
-[直接试查附件](https://vault-rewind.comet-mink-8698.chatgpt.site/attachments?utm_source=github&utm_medium=community&utm_campaign=restore_files)。不用下载或选择真实文件。若 A 端有文件 `Specs.pdf`，B 端有 `Specs.pdf/draft.txt`，新版离线检查器会提示同一路径在 B 端是文件夹。保留两边，先查清原件。空目录或内容被隐藏的目录可能无法识别。
+**两张地图都叫 Map.pdf，哪一张变了？** [打开免费本地比较](https://vault-rewind.comet-mink-8698.chatgpt.site/attachments?utm_source=github&utm_medium=community&utm_campaign=restore_files)，点 **试用目录示例**。不用选文件夹、下载或注册。浏览器在本机比较四条模拟路径。
 
-**一次检查两个附件目录。** 打开 `attachments.html`，选“两个文件夹”再点“试用目录示例”。四条路径中，北区地图 `North/Map.pdf` 在第 4 字节不同，南区同名地图一致，其余两张图分别只在一侧出现。点“查看全部”可看到一致项。真实比较时选择层级相同的附件子目录。每侧最多 12,000 个浏览器可见文件。单侧出现可能源于改名或隐藏，大小写或 Unicode 变体应人工核对。
+1. 先看三条需复核的路径，找到有差异的地图。
+2. 点 **查看全部**，找到第四条路径。看清目录名，再核对两张地图。
+
+<details>
+<summary>核对答案和保留副本的理由</summary>
+
+`North/Map.pdf` 第 4 字节不同，`South/Map.pdf` 一致。两张 PNG 各只出现在一侧，可能只是改了名。比较结果无法判断哪个版本更新。**保留两份备份，不要覆盖或删除任何一份。**
+
+</details>
+
+网页结果是否清楚？自愿点“看明白了”或“还不清楚”会发送选项和来源渠道。网站统计操作，文件名和内容留在本机。
+
+**离线试用。** 用桌面 Chrome 打开解压后的 `attachments.html`，选“两个文件夹”再点“试用目录示例”。用自己的文件前先暂停同步，分别完整备份两端。遇到零字节或读取失败，视为比较未完成。核实原件后重新选择两个目录。
+
+若 A 端有文件 `Specs.pdf`，B 端有 `Specs.pdf/draft.txt`，新版离线检查器会提示同一路径在 B 端是文件夹。保留两边，先查清原件。空目录或内容被隐藏的目录可能无法识别。
+
+真实比较时选择层级相同的附件子目录。每侧最多 12,000 个浏览器可见文件。单侧出现可能源于改名或隐藏，大小写或 Unicode 变体应人工核对。
 
 **检查恢复文件。** `restore-check.html` 会提示必要原文缺失，以及直接选定的版本与对应原文大小不符。遇到异常先停下核对原始 ZIP。手工编辑稿允许大小变化。页面不读取笔记正文。大小相同仍可在 `attachments.html` 的“两份文件”模式逐字节核对。
 
